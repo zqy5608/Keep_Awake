@@ -11,6 +11,7 @@ internal sealed partial class MainForm
         _restoreLastSessionCheckBox.Checked = _settings.RestoreLastSessionOnStartup;
         _startTriggersOnStartupCheckBox.Checked = _settings.StartTriggersOnStartup;
         _use24HourTimeCheckBox.Checked = _settings.Use24HourTime;
+        _followSystemThemeCheckBox.Checked = _settings.FollowSystemTheme;
         _controller.Use24HourTime = _settings.Use24HourTime;
         _lowBatteryProtectionCheckBox.Checked = _settings.LowBatteryProtectionEnabled;
         _hotKeyEnabledCheckBox.Checked = _settings.HotKeyEnabled;
@@ -26,6 +27,7 @@ internal sealed partial class MainForm
 
         ApplyTriggerSettingsToControls();
         ApplyAdvancedSettingsToControls();
+        ApplyTheme();
     }
 
     private void SaveSettingsFromControls()
@@ -37,6 +39,7 @@ internal sealed partial class MainForm
         _settings.RestoreLastSessionOnStartup = _restoreLastSessionCheckBox.Checked;
         _settings.StartTriggersOnStartup = _startTriggersOnStartupCheckBox.Checked;
         _settings.Use24HourTime = _use24HourTimeCheckBox.Checked;
+        _settings.FollowSystemTheme = _followSystemThemeCheckBox.Checked;
         _controller.Use24HourTime = _settings.Use24HourTime;
         _settings.LowBatteryProtectionEnabled = _lowBatteryProtectionCheckBox.Checked;
         _settings.LowBatteryThresholdPercent = (int)_lowBatteryThreshold.Value;

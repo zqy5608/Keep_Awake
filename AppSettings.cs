@@ -16,6 +16,8 @@ internal sealed class AppSettings
 
     public bool Use24HourTime { get; set; } = true;
 
+    public bool FollowSystemTheme { get; set; } = true;
+
     public bool LowBatteryProtectionEnabled { get; set; } = true;
 
     public int LowBatteryThresholdPercent { get; set; } = 20;

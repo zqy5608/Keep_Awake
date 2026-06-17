@@ -13,6 +13,7 @@ var tests = new (string Name, Action Test)[]
     ("trigger external display condition matches", TriggerExternalDisplayConditionMatches),
     ("trigger system activity conditions match", TriggerSystemActivityConditionsMatch),
     ("trigger device conditions match", TriggerDeviceConditionsMatch),
+    ("theme service follows dark registry value", ThemeServiceFollowsDarkRegistryValue),
     ("directory activity detects recent file", DirectoryActivityDetectsRecentFile),
     ("behavior settings normalize ranges", BehaviorSettingsNormalizeRanges),
     ("settings export import round trips", SettingsExportImportRoundTrips),
@@ -100,6 +101,7 @@ static void CorruptSettingsFallBackToDefaults()
     Assert(!settings.RestoreLastSessionOnStartup, "restore session default should be false");
     Assert(settings.StartTriggersOnStartup, "start triggers on startup default should be true");
     Assert(settings.Use24HourTime, "24-hour time default should be true");
+    Assert(settings.FollowSystemTheme, "follow system theme default should be true");
     Assert(settings.CustomTrayIconPath is null, "custom tray icon default should be null");
     Assert(settings.CustomNotificationSoundPath is null, "custom notification sound default should be null");
 }
@@ -243,6 +245,13 @@ static void TriggerDeviceConditionsMatch()
     };
 
     Assert(evaluator.IsMatch(rule), "device conditions should match configured fakes");
+}
+
+static void ThemeServiceFollowsDarkRegistryValue()
+{
+    Assert(ThemeService.ShouldUseDarkTheme(true, 0), "registry value 0 should mean dark theme when following system");
+    Assert(!ThemeService.ShouldUseDarkTheme(true, 1), "registry value 1 should mean light theme");
+    Assert(!ThemeService.ShouldUseDarkTheme(false, 0), "disabled follow setting should keep light theme");
 }
 
 static TriggerEvaluator NewTriggerEvaluator(

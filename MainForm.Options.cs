@@ -21,6 +21,7 @@ internal sealed partial class MainForm
         panel.Controls.Add(_restoreLastSessionCheckBox);
         panel.Controls.Add(_startTriggersOnStartupCheckBox);
         panel.Controls.Add(_use24HourTimeCheckBox);
+        panel.Controls.Add(_followSystemThemeCheckBox);
         panel.Controls.Add(_hotKeyEnabledCheckBox);
         panel.Controls.Add(_launchAtLoginCheckBox);
         panel.Controls.Add(_notificationsEnabledCheckBox);
@@ -42,6 +43,7 @@ internal sealed partial class MainForm
         ConfigureCheckBox(_restoreLastSessionCheckBox, "启动恢复上次会话");
         ConfigureCheckBox(_startTriggersOnStartupCheckBox, "启动运行 Trigger");
         ConfigureCheckBox(_use24HourTimeCheckBox, "24 小时时间");
+        ConfigureCheckBox(_followSystemThemeCheckBox, "跟随系统主题");
         ConfigureCheckBox(_hotKeyEnabledCheckBox, "快捷键 Ctrl+Alt+K");
         ConfigureCheckBox(_launchAtLoginCheckBox, "开机启动");
         ConfigureCheckBox(_notificationsEnabledCheckBox, "通知");
@@ -53,6 +55,7 @@ internal sealed partial class MainForm
         _closeToTrayCheckBox.Checked = true;
         _startTriggersOnStartupCheckBox.Checked = true;
         _use24HourTimeCheckBox.Checked = true;
+        _followSystemThemeCheckBox.Checked = true;
         _hotKeyEnabledCheckBox.Checked = true;
         _notificationsEnabledCheckBox.Checked = true;
         _allowScreenSaverCheckBox.Checked = true;
@@ -63,6 +66,7 @@ internal sealed partial class MainForm
             _controller.Tick(DateTimeOffset.Now);
             UpdateStatus();
         };
+        _followSystemThemeCheckBox.CheckedChanged += (_, _) => ApplyTheme();
     }
 
     private static void ConfigureCheckBox(CheckBox checkBox, string text)
