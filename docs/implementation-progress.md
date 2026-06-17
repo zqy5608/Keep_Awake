@@ -38,6 +38,7 @@ This file tracks each implementation round from the feature plan. A round is onl
 | 24 | Split oversized test runner | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; recursive line-count check shows all `.cs` files under 250 lines | `test: split oversized test runner` |
 | 25 | Advanced process and service Trigger conditions | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; isolated startup smoke verified a real `EventLog` service Trigger starts a session | `feat: add advanced process triggers` |
 | 26 | Stabilize Trigger condition persistence | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; enum compatibility test verifies old numeric settings still load | `fix: stabilize trigger enum persistence` |
+| 27 | File state Trigger conditions | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; isolated startup smoke verified a real file-exists Trigger starts a session | `feat: add file state triggers` |
 
 ## Notes
 

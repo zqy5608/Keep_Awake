@@ -111,6 +111,25 @@ internal static class TriggerTests
         True(evaluator.IsMatch(rule), "network and storage conditions should match configured fakes");
     }
 
+    public static void TriggerFileConditionsMatch()
+    {
+        var evaluator = NewTriggerEvaluator(
+            existingFiles: ["C:\\Downloads\\movie.part"],
+            recentFiles: ["C:\\Downloads\\movie.part"]);
+        var rule = new TriggerRule
+        {
+            MatchMode = TriggerMatchMode.All,
+            Conditions =
+            [
+                new TriggerCondition { Kind = TriggerConditionKind.FileExists, TextValue = "C:\\Downloads\\movie.part" },
+                new TriggerCondition { Kind = TriggerConditionKind.FileMissing, TextValue = "C:\\Downloads\\movie.done" },
+                new TriggerCondition { Kind = TriggerConditionKind.FileChangedRecently, TextValue = "C:\\Downloads\\movie.part", ThresholdPercent = 30 }
+            ]
+        };
+
+        True(evaluator.IsMatch(rule), "file exists, missing, and recent-change conditions should match configured fakes");
+    }
+
     public static void TriggerExternalDisplayConditionMatches()
     {
         var evaluator = NewTriggerEvaluator(externalDisplayConnected: true);
@@ -196,6 +215,8 @@ internal static class TriggerTests
         string[]? onlineInterfaces = null,
         bool externalDisplayConnected = false,
         string[]? mountedDrives = null,
+        string[]? existingFiles = null,
+        string[]? recentFiles = null,
         SystemActivitySnapshot? activity = null,
         string[]? usbDevices = null,
         string[]? bluetoothDevices = null,
@@ -211,6 +232,7 @@ internal static class TriggerTests
             new FakeNetworkStatusProvider(localIps ?? [], dnsServers ?? [], onlineInterfaces ?? []),
             new FakeDisplayStatusProvider(externalDisplayConnected),
             new FakeStorageStatusProvider(mountedDrives ?? []),
+            new FakeFileStatusProvider(existingFiles ?? [], recentFiles ?? []),
             new FakeSystemActivityProvider(activity ?? new SystemActivitySnapshot(0, 0, 0, 0)),
             new FakeDeviceStatusProvider(usbDevices ?? [], bluetoothDevices ?? [], audioDevices ?? []),
             new FakeDeviceUsageProvider(cameraInUse, microphoneInUse, audioOutputInUse));

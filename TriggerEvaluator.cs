@@ -7,6 +7,7 @@ internal sealed class TriggerEvaluator(
     INetworkStatusProvider networkStatusProvider,
     IDisplayStatusProvider displayStatusProvider,
     IStorageStatusProvider storageStatusProvider,
+    IFileStatusProvider fileStatusProvider,
     ISystemActivityProvider systemActivityProvider,
     IDeviceStatusProvider deviceStatusProvider,
     IDeviceUsageProvider deviceUsageProvider)
@@ -20,6 +21,7 @@ internal sealed class TriggerEvaluator(
             new WindowsNetworkStatusProvider(),
             new WindowsDisplayStatusProvider(),
             new WindowsStorageStatusProvider(),
+            new WindowsFileStatusProvider(),
             new WindowsSystemActivityProvider(),
             new WindowsDeviceStatusProvider(),
             new WindowsDeviceUsageProvider());
@@ -55,6 +57,9 @@ internal sealed class TriggerEvaluator(
             TriggerConditionKind.NetworkInterfaceOnline => networkStatusProvider.IsInterfaceOnline(condition.TextValue),
             TriggerConditionKind.ExternalDisplayConnected => displayStatusProvider.HasExternalDisplay(),
             TriggerConditionKind.DriveMounted => storageStatusProvider.IsDriveMounted(condition.TextValue),
+            TriggerConditionKind.FileExists => fileStatusProvider.Exists(condition.TextValue),
+            TriggerConditionKind.FileMissing => fileStatusProvider.IsMissing(condition.TextValue),
+            TriggerConditionKind.FileChangedRecently => fileStatusProvider.ChangedWithin(condition.TextValue, condition.ThresholdPercent),
             TriggerConditionKind.CpuUsageAboveThreshold => systemActivityProvider.GetCurrent().CpuPercent >= condition.ThresholdPercent,
             TriggerConditionKind.GpuUsageAboveThreshold => systemActivityProvider.GetCurrent().GpuPercent >= condition.ThresholdPercent,
             TriggerConditionKind.DiskThroughputAboveThreshold => BytesPerSecondIsAtLeast(systemActivityProvider.GetCurrent().DiskBytesPerSecond, condition),

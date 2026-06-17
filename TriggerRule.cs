@@ -31,7 +31,10 @@ internal enum TriggerConditionKind
     AudioOutputInUse = 20,
     WindowTitleMatches = 21,
     CommandLineMatches = 22,
-    ServiceRunning = 23
+    ServiceRunning = 23,
+    FileExists = 24,
+    FileMissing = 25,
+    FileChangedRecently = 26
 }
 
 internal sealed class TriggerRule

@@ -118,6 +118,30 @@ internal sealed class FakeStorageStatusProvider(string[] mountedDrives) : IStora
     }
 }
 
+internal sealed class FakeFileStatusProvider(string[] existingFiles, string[] recentFiles) : IFileStatusProvider
+{
+    public bool Exists(string? path)
+    {
+        return Contains(existingFiles, path);
+    }
+
+    public bool IsMissing(string? path)
+    {
+        return !Contains(existingFiles, path);
+    }
+
+    public bool ChangedWithin(string? path, int seconds)
+    {
+        return seconds > 0 && Contains(recentFiles, path);
+    }
+
+    private static bool Contains(string[] values, string? value)
+    {
+        return !string.IsNullOrWhiteSpace(value)
+            && values.Contains(value, StringComparer.OrdinalIgnoreCase);
+    }
+}
+
 internal sealed class FakeSystemActivityProvider(SystemActivitySnapshot snapshot) : ISystemActivityProvider
 {
     public SystemActivitySnapshot GetCurrent() => snapshot;
