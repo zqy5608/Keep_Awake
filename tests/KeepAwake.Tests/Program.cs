@@ -13,6 +13,7 @@ var tests = new (string Name, Action Test)[]
     ("trigger external display condition matches", TriggerExternalDisplayConditionMatches),
     ("trigger system activity conditions match", TriggerSystemActivityConditionsMatch),
     ("trigger device conditions match", TriggerDeviceConditionsMatch),
+    ("trigger device usage conditions match", TriggerDeviceUsageConditionsMatch),
     ("theme service follows dark registry value", ThemeServiceFollowsDarkRegistryValue),
     ("language service normalizes codes", LanguageServiceNormalizesCodes),
     ("controller supports English status language", ControllerSupportsEnglishStatusLanguage),
@@ -253,6 +254,22 @@ static void TriggerDeviceConditionsMatch()
     Assert(evaluator.IsMatch(rule), "device conditions should match configured fakes");
 }
 
+static void TriggerDeviceUsageConditionsMatch()
+{
+    var evaluator = NewTriggerEvaluator(cameraInUse: true, microphoneInUse: true);
+    var rule = new TriggerRule
+    {
+        MatchMode = TriggerMatchMode.All,
+        Conditions =
+        [
+            new TriggerCondition { Kind = TriggerConditionKind.CameraInUse },
+            new TriggerCondition { Kind = TriggerConditionKind.MicrophoneInUse }
+        ]
+    };
+
+    Assert(evaluator.IsMatch(rule), "device usage conditions should match configured fakes");
+}
+
 static void ThemeServiceFollowsDarkRegistryValue()
 {
     Assert(ThemeService.ShouldUseDarkTheme(true, 0), "registry value 0 should mean dark theme when following system");
@@ -319,7 +336,9 @@ static TriggerEvaluator NewTriggerEvaluator(
     SystemActivitySnapshot? activity = null,
     string[]? usbDevices = null,
     string[]? bluetoothDevices = null,
-    string[]? audioDevices = null)
+    string[]? audioDevices = null,
+    bool cameraInUse = false,
+    bool microphoneInUse = false)
 {
     return new TriggerEvaluator(
         new FakeProcessStatusProvider(processes ?? []),
@@ -329,7 +348,8 @@ static TriggerEvaluator NewTriggerEvaluator(
         new FakeDisplayStatusProvider(externalDisplayConnected),
         new FakeStorageStatusProvider(mountedDrives ?? []),
         new FakeSystemActivityProvider(activity ?? new SystemActivitySnapshot(0, 0, 0, 0)),
-        new FakeDeviceStatusProvider(usbDevices ?? [], bluetoothDevices ?? [], audioDevices ?? []));
+        new FakeDeviceStatusProvider(usbDevices ?? [], bluetoothDevices ?? [], audioDevices ?? []),
+        new FakeDeviceUsageProvider(cameraInUse, microphoneInUse));
 }
 
 static void DirectoryActivityDetectsRecentFile()
@@ -618,4 +638,11 @@ internal sealed class FakeDeviceStatusProvider(string[] usbDevices, string[] blu
             ? values.Length > 0
             : values.Any(item => item.Contains(value, StringComparison.OrdinalIgnoreCase));
     }
+}
+
+internal sealed class FakeDeviceUsageProvider(bool cameraInUse, bool microphoneInUse) : IDeviceUsageProvider
+{
+    public bool IsCameraInUse() => cameraInUse;
+
+    public bool IsMicrophoneInUse() => microphoneInUse;
 }

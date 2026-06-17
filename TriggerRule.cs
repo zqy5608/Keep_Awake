@@ -25,7 +25,9 @@ internal enum TriggerConditionKind
     NetworkThroughputAboveThreshold,
     UsbDeviceConnected,
     BluetoothDeviceConnected,
-    AudioDeviceAvailable
+    AudioDeviceAvailable,
+    CameraInUse,
+    MicrophoneInUse
 }
 
 internal sealed class TriggerRule

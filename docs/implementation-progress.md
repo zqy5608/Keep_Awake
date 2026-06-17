@@ -31,6 +31,7 @@ This file tracks each implementation round from the feature plan. A round is onl
 | 17 | Follow Windows system theme | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; startup smoke loaded `FollowSystemTheme=true` with isolated AppData and verified CLI status responds | `feat: follow system theme` |
 | 18 | GPU usage Trigger condition | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; startup smoke loaded a GPU Trigger config with isolated AppData and verified CLI status responds | `feat: add gpu trigger` |
 | 19 | Chinese and English language setting | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; startup smoke loaded `LanguageCode=en-US` through isolated AppData and verified English CLI status | `feat: add language setting` |
+| 20 | Camera and microphone in-use Trigger conditions | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; startup smoke loaded a microphone-in-use Trigger config with isolated AppData and verified CLI status responds | `feat: add device usage triggers` |
 
 ## Notes
 
