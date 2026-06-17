@@ -30,6 +30,7 @@ internal sealed partial class MainForm : Form
     private readonly CheckBox _closeToTrayCheckBox = new();
     private readonly CheckBox _startToTrayCheckBox = new();
     private readonly CheckBox _restoreLastSessionCheckBox = new();
+    private readonly CheckBox _startTriggersOnStartupCheckBox = new();
     private readonly CheckBox _use24HourTimeCheckBox = new();
     private readonly CheckBox _lowBatteryProtectionCheckBox = new();
     private readonly NumericUpDown _lowBatteryThreshold = new();

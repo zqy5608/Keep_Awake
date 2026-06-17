@@ -19,6 +19,7 @@ internal sealed partial class MainForm
         panel.Controls.Add(_closeToTrayCheckBox);
         panel.Controls.Add(_startToTrayCheckBox);
         panel.Controls.Add(_restoreLastSessionCheckBox);
+        panel.Controls.Add(_startTriggersOnStartupCheckBox);
         panel.Controls.Add(_use24HourTimeCheckBox);
         panel.Controls.Add(_hotKeyEnabledCheckBox);
         panel.Controls.Add(_launchAtLoginCheckBox);
@@ -39,6 +40,7 @@ internal sealed partial class MainForm
         ConfigureCheckBox(_closeToTrayCheckBox, "关闭窗口时最小化到托盘");
         ConfigureCheckBox(_startToTrayCheckBox, "启动到托盘");
         ConfigureCheckBox(_restoreLastSessionCheckBox, "启动恢复上次会话");
+        ConfigureCheckBox(_startTriggersOnStartupCheckBox, "启动运行 Trigger");
         ConfigureCheckBox(_use24HourTimeCheckBox, "24 小时时间");
         ConfigureCheckBox(_hotKeyEnabledCheckBox, "快捷键 Ctrl+Alt+K");
         ConfigureCheckBox(_launchAtLoginCheckBox, "开机启动");
@@ -49,6 +51,7 @@ internal sealed partial class MainForm
         _preventSleepCheckBox.Checked = true;
         _keepDisplayCheckBox.Checked = true;
         _closeToTrayCheckBox.Checked = true;
+        _startTriggersOnStartupCheckBox.Checked = true;
         _use24HourTimeCheckBox.Checked = true;
         _hotKeyEnabledCheckBox.Checked = true;
         _notificationsEnabledCheckBox.Checked = true;

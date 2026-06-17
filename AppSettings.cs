@@ -12,6 +12,8 @@ internal sealed class AppSettings
 
     public bool RestoreLastSessionOnStartup { get; set; }
 
+    public bool StartTriggersOnStartup { get; set; } = true;
+
     public bool Use24HourTime { get; set; } = true;
 
     public bool LowBatteryProtectionEnabled { get; set; } = true;

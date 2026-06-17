@@ -27,6 +27,7 @@ This file tracks each implementation round from the feature plan. A round is onl
 | 13 | Tray icon and notification sound customization | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; startup smoke loaded a generated `.ico` custom tray icon and verified CLI status still responds | `feat: add tray notification customization` |
 | 14 | System activity Trigger conditions | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; startup smoke loaded a CPU Trigger config with isolated AppData and verified CLI status responds | `feat: add system activity triggers` |
 | 15 | Device Trigger conditions | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; startup smoke loaded an audio-device Trigger config with isolated AppData and verified CLI status responds | `feat: add device triggers` |
+| 16 | Independent Trigger startup behavior | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; startup smoke verified `StartTriggersOnStartup=false` suppresses an otherwise enabled AC Trigger | `feat: add trigger startup option` |
 
 ## Notes
 

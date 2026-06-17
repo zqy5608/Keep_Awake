@@ -9,6 +9,7 @@ internal sealed partial class MainForm
         _closeToTrayCheckBox.Checked = _settings.CloseToTray;
         _startToTrayCheckBox.Checked = _settings.StartMinimizedToTray;
         _restoreLastSessionCheckBox.Checked = _settings.RestoreLastSessionOnStartup;
+        _startTriggersOnStartupCheckBox.Checked = _settings.StartTriggersOnStartup;
         _use24HourTimeCheckBox.Checked = _settings.Use24HourTime;
         _controller.Use24HourTime = _settings.Use24HourTime;
         _lowBatteryProtectionCheckBox.Checked = _settings.LowBatteryProtectionEnabled;
@@ -34,6 +35,7 @@ internal sealed partial class MainForm
         _settings.CloseToTray = _closeToTrayCheckBox.Checked;
         _settings.StartMinimizedToTray = _startToTrayCheckBox.Checked;
         _settings.RestoreLastSessionOnStartup = _restoreLastSessionCheckBox.Checked;
+        _settings.StartTriggersOnStartup = _startTriggersOnStartupCheckBox.Checked;
         _settings.Use24HourTime = _use24HourTimeCheckBox.Checked;
         _controller.Use24HourTime = _settings.Use24HourTime;
         _settings.LowBatteryProtectionEnabled = _lowBatteryProtectionCheckBox.Checked;
@@ -96,6 +98,10 @@ internal sealed partial class MainForm
     private void ApplyTriggerSettingsToControls()
     {
         LoadTriggerRulesFromSettings();
+        if (!_settings.StartTriggersOnStartup)
+        {
+            _triggersEnabledCheckBox.Checked = false;
+        }
     }
 
     private void SaveTriggerSettingsFromControls()

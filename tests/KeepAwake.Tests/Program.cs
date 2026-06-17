@@ -98,6 +98,7 @@ static void CorruptSettingsFallBackToDefaults()
     Assert(settings.MouseJiggleSeconds == 60, "mouse jiggle seconds default should be 60");
     Assert(!settings.StartMinimizedToTray, "start to tray default should be false");
     Assert(!settings.RestoreLastSessionOnStartup, "restore session default should be false");
+    Assert(settings.StartTriggersOnStartup, "start triggers on startup default should be true");
     Assert(settings.Use24HourTime, "24-hour time default should be true");
     Assert(settings.CustomTrayIconPath is null, "custom tray icon default should be null");
     Assert(settings.CustomNotificationSoundPath is null, "custom notification sound default should be null");
