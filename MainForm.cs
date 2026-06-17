@@ -5,6 +5,7 @@ namespace KeepAwake;
 internal sealed partial class MainForm : Form
 {
     private readonly AwakeController _controller = new();
+    private readonly TriggerEvaluator _triggerEvaluator = TriggerEvaluator.CreateDefault();
     private readonly AppSettingsStore _settingsStore = AppSettingsStore.CreateDefault();
     private readonly System.Windows.Forms.Timer _statusTimer = new();
     private readonly NotifyIcon _notifyIcon;
@@ -20,6 +21,10 @@ internal sealed partial class MainForm : Form
     private readonly CheckBox _closeToTrayCheckBox = new();
     private readonly CheckBox _lowBatteryProtectionCheckBox = new();
     private readonly NumericUpDown _lowBatteryThreshold = new();
+    private readonly CheckBox _triggersEnabledCheckBox = new();
+    private readonly ComboBox _triggerConditionComboBox = new();
+    private readonly TextBox _triggerProcessTextBox = new();
+    private readonly NumericUpDown _triggerBatteryThreshold = new();
     private readonly Label _statusTitle = new();
     private readonly Label _statusDetails = new();
     private readonly Label _statusDot = new();
@@ -48,6 +53,7 @@ internal sealed partial class MainForm : Form
         {
             try
             {
+                HandleTriggers();
                 _controller.Tick(DateTimeOffset.Now);
                 UpdateStatus();
             }

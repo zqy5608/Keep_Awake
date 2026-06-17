@@ -4,7 +4,9 @@ var tests = new (string Name, Action Test)[]
 {
     ("low battery stops before wake lock", LowBatteryStopsBeforeWakeLock),
     ("ac power ignores low battery threshold", AcPowerIgnoresLowBatteryThreshold),
-    ("corrupt settings fall back to defaults", CorruptSettingsFallBackToDefaults)
+    ("corrupt settings fall back to defaults", CorruptSettingsFallBackToDefaults),
+    ("trigger process condition matches", TriggerProcessConditionMatches),
+    ("trigger all mode requires every condition", TriggerAllModeRequiresEveryCondition)
 };
 
 var failed = 0;
@@ -72,6 +74,47 @@ static void CorruptSettingsFallBackToDefaults()
     Assert(settings.LowBatteryThresholdPercent == 20, "low battery threshold default should be 20");
 }
 
+static void TriggerProcessConditionMatches()
+{
+    var evaluator = NewTriggerEvaluator(processes: ["ffmpeg"]);
+    var rule = new TriggerRule
+    {
+        Conditions =
+        [
+            new TriggerCondition { Kind = TriggerConditionKind.ProcessRunning, TextValue = "ffmpeg.exe" }
+        ]
+    };
+
+    Assert(evaluator.IsMatch(rule), "process trigger should match normalized exe name");
+}
+
+static void TriggerAllModeRequiresEveryCondition()
+{
+    var evaluator = NewTriggerEvaluator(processes: ["ffmpeg"], power: new PowerStatusSnapshot(true, false, 75));
+    var rule = new TriggerRule
+    {
+        MatchMode = TriggerMatchMode.All,
+        Conditions =
+        [
+            new TriggerCondition { Kind = TriggerConditionKind.ProcessRunning, TextValue = "ffmpeg" },
+            new TriggerCondition { Kind = TriggerConditionKind.AcConnected }
+        ]
+    };
+
+    Assert(!evaluator.IsMatch(rule), "all mode should fail when any condition is false");
+}
+
+static TriggerEvaluator NewTriggerEvaluator(
+    string[]? processes = null,
+    string? foregroundProcess = null,
+    PowerStatusSnapshot? power = null)
+{
+    return new TriggerEvaluator(
+        new FakeProcessStatusProvider(processes ?? []),
+        new FakeForegroundProcessProvider(foregroundProcess),
+        new FakePowerStatusProvider(power ?? new PowerStatusSnapshot(false, true, null)));
+}
+
 static AwakeSession NewSession()
 {
     return new AwakeSession(
@@ -110,4 +153,25 @@ internal sealed class FakeAwakeStateService : IAwakeStateService
 internal sealed class FakePowerStatusProvider(PowerStatusSnapshot snapshot) : IPowerStatusProvider
 {
     public PowerStatusSnapshot GetCurrent() => snapshot;
+}
+
+internal sealed class FakeProcessStatusProvider(string[] processNames) : IProcessStatusProvider
+{
+    public bool IsRunning(string? processName)
+    {
+        var normalized = ProcessName.Normalize(processName);
+        return normalized is not null
+            && processNames.Select(ProcessName.Normalize).Contains(normalized, StringComparer.OrdinalIgnoreCase);
+    }
+}
+
+internal sealed class FakeForegroundProcessProvider(string? foregroundProcess) : IForegroundProcessProvider
+{
+    public bool IsForeground(string? processName)
+    {
+        return string.Equals(
+            ProcessName.Normalize(processName),
+            ProcessName.Normalize(foregroundProcess),
+            StringComparison.OrdinalIgnoreCase);
+    }
 }

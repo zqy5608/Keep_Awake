@@ -26,7 +26,9 @@ internal sealed record AwakeSession(
     AwakeSessionOrigin Origin = AwakeSessionOrigin.Manual,
     string? TriggerName = null)
 {
-    public string Title => Kind switch
+    public string Title => Origin == AwakeSessionOrigin.Trigger
+        ? $"Trigger：{TriggerName ?? "未命名"}"
+        : Kind switch
     {
         AwakeSessionKind.Indefinite => "无限期保持唤醒",
         AwakeSessionKind.Duration => "定时保持唤醒",

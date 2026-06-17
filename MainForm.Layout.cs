@@ -9,8 +9,9 @@ internal sealed partial class MainForm
             Dock = DockStyle.Fill,
             Padding = new Padding(18),
             ColumnCount = 1,
-            RowCount = 5
+            RowCount = 6
         };
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -45,8 +46,9 @@ internal sealed partial class MainForm
 
         root.Controls.Add(BuildStatusPanel(), 0, 1);
         root.Controls.Add(BuildSessionPanel(), 0, 2);
-        root.Controls.Add(BuildOptionsPanel(), 0, 3);
-        root.Controls.Add(BuildActionPanel(), 0, 4);
+        root.Controls.Add(BuildTriggerPanel(), 0, 3);
+        root.Controls.Add(BuildOptionsPanel(), 0, 4);
+        root.Controls.Add(BuildActionPanel(), 0, 5);
     }
 
     private Control BuildStatusPanel()

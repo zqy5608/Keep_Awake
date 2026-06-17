@@ -12,8 +12,21 @@ internal sealed class AppSettings
 
     public int LowBatteryThresholdPercent { get; set; } = 20;
 
+    public bool TriggersEnabled { get; set; }
+
+    public List<TriggerRule> Triggers { get; set; } = [new()];
+
     public void Normalize()
     {
         LowBatteryThresholdPercent = Math.Clamp(LowBatteryThresholdPercent, 1, 100);
+        if (Triggers.Count == 0)
+        {
+            Triggers.Add(new TriggerRule());
+        }
+
+        foreach (var trigger in Triggers)
+        {
+            trigger.Normalize();
+        }
     }
 }

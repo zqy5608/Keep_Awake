@@ -106,6 +106,7 @@ internal sealed partial class MainForm
             _settings.LowBatteryThresholdPercent,
             (int)_lowBatteryThreshold.Minimum,
             (int)_lowBatteryThreshold.Maximum);
+        ApplyTriggerSettingsToControls();
     }
 
     private void SaveSettingsFromControls()
@@ -115,7 +116,33 @@ internal sealed partial class MainForm
         _settings.CloseToTray = _closeToTrayCheckBox.Checked;
         _settings.LowBatteryProtectionEnabled = _lowBatteryProtectionCheckBox.Checked;
         _settings.LowBatteryThresholdPercent = (int)_lowBatteryThreshold.Value;
+        SaveTriggerSettingsFromControls();
         _settingsStore.Save(_settings);
+    }
+
+    private void ApplyTriggerSettingsToControls()
+    {
+        var trigger = _settings.Triggers.FirstOrDefault() ?? new TriggerRule();
+        var condition = trigger.Conditions.FirstOrDefault() ?? new TriggerCondition();
+        var choice = TriggerConditionChoice.All.FirstOrDefault(item => item.Kind == condition.Kind)
+            ?? TriggerConditionChoice.All[0];
+
+        _settings.TriggersEnabled = _settings.TriggersEnabled && trigger.IsEnabled;
+        _triggersEnabledCheckBox.Checked = _settings.TriggersEnabled;
+        _triggerConditionComboBox.SelectedItem = choice;
+        _triggerProcessTextBox.Text = condition.TextValue ?? string.Empty;
+        _triggerBatteryThreshold.Value = Math.Clamp(
+            condition.ThresholdPercent,
+            (int)_triggerBatteryThreshold.Minimum,
+            (int)_triggerBatteryThreshold.Maximum);
+        UpdateTriggerInputState();
+    }
+
+    private void SaveTriggerSettingsFromControls()
+    {
+        var rule = BuildTriggerRuleFromControls();
+        _settings.TriggersEnabled = _triggersEnabledCheckBox.Checked;
+        _settings.Triggers = [rule];
     }
 
     private void RefreshProcessList()
