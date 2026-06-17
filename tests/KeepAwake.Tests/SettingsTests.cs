@@ -134,4 +134,34 @@ internal static class SettingsTests
         True(imported.CustomTrayIconPath == "C:\\Icons\\keep-awake.ico", "import should normalize custom icon path");
         True(imported.CustomNotificationSoundPath == "C:\\Sounds\\notify.wav", "import should normalize custom sound path");
     }
+
+    public static void SettingsStorePreservesTriggerEnumCompatibility()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "KeepAwake.Tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, "settings.json");
+        var store = new AppSettingsStore(path);
+        var settings = new AppSettings
+        {
+            Triggers =
+            [
+                new TriggerRule
+                {
+                    Conditions =
+                    [
+                        new TriggerCondition { Kind = TriggerConditionKind.ServiceRunning, TextValue = "EventLog" }
+                    ]
+                }
+            ]
+        };
+
+        store.Save(settings);
+        var savedJson = File.ReadAllText(path);
+        True(savedJson.Contains("\"ServiceRunning\"", StringComparison.Ordinal), "new settings should write enum names");
+
+        File.WriteAllText(path, "{\"Triggers\":[{\"Conditions\":[{\"Kind\":2}]}]}");
+        var loaded = store.Load();
+
+        True(loaded.Triggers[0].Conditions[0].Kind == TriggerConditionKind.AcConnected, "old numeric enum values should retain their original meaning");
+    }
 }

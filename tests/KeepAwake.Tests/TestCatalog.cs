@@ -15,6 +15,7 @@ internal static class TestCatalog
         new("directory activity detects recent file", SettingsTests.DirectoryActivityDetectsRecentFile),
         new("behavior settings normalize ranges", SettingsTests.BehaviorSettingsNormalizeRanges),
         new("settings export import round trips", SettingsTests.SettingsExportImportRoundTrips),
+        new("settings store preserves trigger enum compatibility", SettingsTests.SettingsStorePreservesTriggerEnumCompatibility),
         new("local control parses duration command", LocalControlTests.LocalControlParsesDurationCommand),
         new("local control parses quoted process command", LocalControlTests.LocalControlParsesQuotedProcessCommand),
         new("saved duration session restores remaining time", LocalControlTests.SavedDurationSessionRestoresRemainingTime),

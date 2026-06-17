@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace KeepAwake;
 
@@ -8,6 +9,11 @@ internal sealed class AppSettingsStore(string filePath)
     {
         WriteIndented = true
     };
+
+    static AppSettingsStore()
+    {
+        JsonOptions.Converters.Add(new JsonStringEnumConverter());
+    }
 
     public static AppSettingsStore CreateDefault()
     {
