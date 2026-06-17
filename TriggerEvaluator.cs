@@ -3,14 +3,20 @@ namespace KeepAwake;
 internal sealed class TriggerEvaluator(
     IProcessStatusProvider processStatusProvider,
     IForegroundProcessProvider foregroundProcessProvider,
-    IPowerStatusProvider powerStatusProvider)
+    IPowerStatusProvider powerStatusProvider,
+    INetworkStatusProvider networkStatusProvider,
+    IDisplayStatusProvider displayStatusProvider,
+    IStorageStatusProvider storageStatusProvider)
 {
     public static TriggerEvaluator CreateDefault()
     {
         return new TriggerEvaluator(
             new WindowsProcessStatusProvider(),
             new WindowsForegroundProcessProvider(),
-            new WindowsPowerStatusProvider());
+            new WindowsPowerStatusProvider(),
+            new WindowsNetworkStatusProvider(),
+            new WindowsDisplayStatusProvider(),
+            new WindowsStorageStatusProvider());
     }
 
     public bool IsMatch(TriggerRule rule)
@@ -35,6 +41,11 @@ internal sealed class TriggerEvaluator(
             TriggerConditionKind.AcDisconnected => !powerStatusProvider.GetCurrent().IsAcConnected,
             TriggerConditionKind.BatteryAboveThreshold => BatteryPercentIs(condition, static (actual, threshold) => actual >= threshold),
             TriggerConditionKind.BatteryBelowThreshold => BatteryPercentIs(condition, static (actual, threshold) => actual <= threshold),
+            TriggerConditionKind.LocalIpAddressPresent => networkStatusProvider.HasLocalIpAddress(condition.TextValue),
+            TriggerConditionKind.DnsServerPresent => networkStatusProvider.HasDnsServer(condition.TextValue),
+            TriggerConditionKind.NetworkInterfaceOnline => networkStatusProvider.IsInterfaceOnline(condition.TextValue),
+            TriggerConditionKind.ExternalDisplayConnected => displayStatusProvider.HasExternalDisplay(),
+            TriggerConditionKind.DriveMounted => storageStatusProvider.IsDriveMounted(condition.TextValue),
             _ => false
         };
     }

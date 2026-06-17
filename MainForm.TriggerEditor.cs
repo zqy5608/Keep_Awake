@@ -173,7 +173,8 @@ internal sealed partial class MainForm
     private void UpdateTriggerInputState()
     {
         var choice = _triggerConditionComboBox.SelectedItem as TriggerConditionChoice;
-        _triggerProcessTextBox.Enabled = choice?.NeedsProcessName == true;
+        _triggerProcessTextBox.Enabled = choice?.NeedsTextValue == true;
+        _triggerProcessTextBox.PlaceholderText = choice?.PlaceholderText ?? string.Empty;
         _triggerBatteryThreshold.Enabled = choice?.NeedsBatteryThreshold == true;
     }
 

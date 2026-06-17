@@ -13,7 +13,12 @@ internal enum TriggerConditionKind
     AcConnected,
     AcDisconnected,
     BatteryAboveThreshold,
-    BatteryBelowThreshold
+    BatteryBelowThreshold,
+    LocalIpAddressPresent,
+    DnsServerPresent,
+    NetworkInterfaceOnline,
+    ExternalDisplayConnected,
+    DriveMounted
 }
 
 internal sealed class TriggerRule

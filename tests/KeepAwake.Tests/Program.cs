@@ -9,6 +9,8 @@ var tests = new (string Name, Action Test)[]
     ("trigger all mode requires every condition", TriggerAllModeRequiresEveryCondition),
     ("trigger any mode accepts one matching condition", TriggerAnyModeAcceptsOneMatchingCondition),
     ("trigger selector returns first matching rule", TriggerSelectorReturnsFirstMatchingRule),
+    ("trigger network and storage conditions match", TriggerNetworkAndStorageConditionsMatch),
+    ("trigger external display condition matches", TriggerExternalDisplayConditionMatches),
     ("directory activity detects recent file", DirectoryActivityDetectsRecentFile),
     ("behavior settings normalize ranges", BehaviorSettingsNormalizeRanges),
     ("settings export import round trips", SettingsExportImportRoundTrips),
@@ -162,15 +164,59 @@ static void TriggerSelectorReturnsFirstMatchingRule()
     Assert(ReferenceEquals(second, selected), "selector should return the first matching rule");
 }
 
+static void TriggerNetworkAndStorageConditionsMatch()
+{
+    var evaluator = NewTriggerEvaluator(
+        localIps: ["192.168.1.50"],
+        dnsServers: ["1.1.1.1"],
+        onlineInterfaces: ["Wi-Fi"],
+        mountedDrives: ["D:"]);
+    var rule = new TriggerRule
+    {
+        MatchMode = TriggerMatchMode.All,
+        Conditions =
+        [
+            new TriggerCondition { Kind = TriggerConditionKind.LocalIpAddressPresent, TextValue = "192.168.1.50" },
+            new TriggerCondition { Kind = TriggerConditionKind.DnsServerPresent, TextValue = "1.1.1.1" },
+            new TriggerCondition { Kind = TriggerConditionKind.NetworkInterfaceOnline, TextValue = "Wi-Fi" },
+            new TriggerCondition { Kind = TriggerConditionKind.DriveMounted, TextValue = "D" }
+        ]
+    };
+
+    Assert(evaluator.IsMatch(rule), "network and storage conditions should match configured fakes");
+}
+
+static void TriggerExternalDisplayConditionMatches()
+{
+    var evaluator = NewTriggerEvaluator(externalDisplayConnected: true);
+    var rule = new TriggerRule
+    {
+        Conditions =
+        [
+            new TriggerCondition { Kind = TriggerConditionKind.ExternalDisplayConnected }
+        ]
+    };
+
+    Assert(evaluator.IsMatch(rule), "external display condition should match when display provider reports one");
+}
+
 static TriggerEvaluator NewTriggerEvaluator(
     string[]? processes = null,
     string? foregroundProcess = null,
-    PowerStatusSnapshot? power = null)
+    PowerStatusSnapshot? power = null,
+    string[]? localIps = null,
+    string[]? dnsServers = null,
+    string[]? onlineInterfaces = null,
+    bool externalDisplayConnected = false,
+    string[]? mountedDrives = null)
 {
     return new TriggerEvaluator(
         new FakeProcessStatusProvider(processes ?? []),
         new FakeForegroundProcessProvider(foregroundProcess),
-        new FakePowerStatusProvider(power ?? new PowerStatusSnapshot(false, true, null)));
+        new FakePowerStatusProvider(power ?? new PowerStatusSnapshot(false, true, null)),
+        new FakeNetworkStatusProvider(localIps ?? [], dnsServers ?? [], onlineInterfaces ?? []),
+        new FakeDisplayStatusProvider(externalDisplayConnected),
+        new FakeStorageStatusProvider(mountedDrives ?? []));
 }
 
 static void DirectoryActivityDetectsRecentFile()
@@ -361,5 +407,55 @@ internal sealed class FakeForegroundProcessProvider(string? foregroundProcess) :
             ProcessName.Normalize(processName),
             ProcessName.Normalize(foregroundProcess),
             StringComparison.OrdinalIgnoreCase);
+    }
+}
+
+internal sealed class FakeNetworkStatusProvider(string[] localIps, string[] dnsServers, string[] onlineInterfaces) : INetworkStatusProvider
+{
+    public bool HasLocalIpAddress(string? address)
+    {
+        return Contains(localIps, address);
+    }
+
+    public bool HasDnsServer(string? address)
+    {
+        return Contains(dnsServers, address);
+    }
+
+    public bool IsInterfaceOnline(string? nameOrDescription)
+    {
+        return Contains(onlineInterfaces, nameOrDescription);
+    }
+
+    private static bool Contains(string[] values, string? value)
+    {
+        return !string.IsNullOrWhiteSpace(value)
+            && values.Contains(value, StringComparer.OrdinalIgnoreCase);
+    }
+}
+
+internal sealed class FakeDisplayStatusProvider(bool connected) : IDisplayStatusProvider
+{
+    public bool HasExternalDisplay() => connected;
+}
+
+internal sealed class FakeStorageStatusProvider(string[] mountedDrives) : IStorageStatusProvider
+{
+    public bool IsDriveMounted(string? rootOrLetter)
+    {
+        var normalized = Normalize(rootOrLetter);
+        return mountedDrives
+            .Select(Normalize)
+            .Contains(normalized, StringComparer.OrdinalIgnoreCase);
+    }
+
+    private static string? Normalize(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        return value.Trim().TrimEnd('\\', '/', ':');
     }
 }
