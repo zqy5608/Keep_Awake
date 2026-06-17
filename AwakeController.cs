@@ -27,6 +27,8 @@ internal sealed class AwakeController : IDisposable
 
     public string StatusDetails { get; private set; } = "选择一种会话模式后即可开始。";
 
+    public bool Use24HourTime { get; set; } = true;
+
     public void Start(AwakeSession session)
     {
         CurrentSession = session;
@@ -100,9 +102,9 @@ internal sealed class AwakeController : IDisposable
         }
     }
 
-    private static string BuildActiveDetails(DateTimeOffset now, AwakeSession session)
+    private string BuildActiveDetails(DateTimeOffset now, AwakeSession session)
     {
-        var started = session.StartedAt.ToLocalTime().ToString("HH:mm:ss");
+        var started = FormatClockTime(session.StartedAt);
         var prefix = $"开始 {started}，模式：{session.Title}";
 
         if (session.EndsAt is { } endsAt)
@@ -122,6 +124,11 @@ internal sealed class AwakeController : IDisposable
         }
 
         return $"{prefix}。";
+    }
+
+    private string FormatClockTime(DateTimeOffset time)
+    {
+        return time.ToLocalTime().ToString(Use24HourTime ? "HH:mm:ss" : "h:mm:ss tt");
     }
 
     private static string FormatDuration(TimeSpan duration)

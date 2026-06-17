@@ -7,6 +7,10 @@ internal sealed partial class MainForm
         _preventSleepCheckBox.Checked = _settings.PreventSystemSleep;
         _keepDisplayCheckBox.Checked = _settings.KeepDisplayOn;
         _closeToTrayCheckBox.Checked = _settings.CloseToTray;
+        _startToTrayCheckBox.Checked = _settings.StartMinimizedToTray;
+        _restoreLastSessionCheckBox.Checked = _settings.RestoreLastSessionOnStartup;
+        _use24HourTimeCheckBox.Checked = _settings.Use24HourTime;
+        _controller.Use24HourTime = _settings.Use24HourTime;
         _lowBatteryProtectionCheckBox.Checked = _settings.LowBatteryProtectionEnabled;
         _hotKeyEnabledCheckBox.Checked = _settings.HotKeyEnabled;
         _launchAtLoginCheckBox.Checked = _settings.LaunchAtLogin;
@@ -28,6 +32,10 @@ internal sealed partial class MainForm
         _settings.PreventSystemSleep = _preventSleepCheckBox.Checked;
         _settings.KeepDisplayOn = _keepDisplayCheckBox.Checked;
         _settings.CloseToTray = _closeToTrayCheckBox.Checked;
+        _settings.StartMinimizedToTray = _startToTrayCheckBox.Checked;
+        _settings.RestoreLastSessionOnStartup = _restoreLastSessionCheckBox.Checked;
+        _settings.Use24HourTime = _use24HourTimeCheckBox.Checked;
+        _controller.Use24HourTime = _settings.Use24HourTime;
         _settings.LowBatteryProtectionEnabled = _lowBatteryProtectionCheckBox.Checked;
         _settings.LowBatteryThresholdPercent = (int)_lowBatteryThreshold.Value;
         _settings.HotKeyEnabled = _hotKeyEnabledCheckBox.Checked;
@@ -42,6 +50,9 @@ internal sealed partial class MainForm
 
         SaveTriggerSettingsFromControls();
         SaveAdvancedSettingsFromControls();
+        _settings.LastSession = _settings.RestoreLastSessionOnStartup
+            ? SavedSessionSettings.FromActiveManualSession(_controller.CurrentSession, DateTimeOffset.Now)
+            : null;
         _settingsStore.Save(_settings);
         StartupManager.SetEnabled(_settings.LaunchAtLogin);
     }

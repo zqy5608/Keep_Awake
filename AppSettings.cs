@@ -8,6 +8,12 @@ internal sealed class AppSettings
 
     public bool CloseToTray { get; set; } = true;
 
+    public bool StartMinimizedToTray { get; set; }
+
+    public bool RestoreLastSessionOnStartup { get; set; }
+
+    public bool Use24HourTime { get; set; } = true;
+
     public bool LowBatteryProtectionEnabled { get; set; } = true;
 
     public int LowBatteryThresholdPercent { get; set; } = 20;
@@ -45,6 +51,8 @@ internal sealed class AppSettings
     public string? DirectoryActivityPath { get; set; }
 
     public int DirectoryActivityQuietSeconds { get; set; } = 60;
+
+    public SavedSessionSettings? LastSession { get; set; }
 
     public void Normalize()
     {

@@ -11,7 +11,10 @@ var tests = new (string Name, Action Test)[]
     ("behavior settings normalize ranges", BehaviorSettingsNormalizeRanges),
     ("settings export import round trips", SettingsExportImportRoundTrips),
     ("local control parses duration command", LocalControlParsesDurationCommand),
-    ("local control parses quoted process command", LocalControlParsesQuotedProcessCommand)
+    ("local control parses quoted process command", LocalControlParsesQuotedProcessCommand),
+    ("saved duration session restores remaining time", SavedDurationSessionRestoresRemainingTime),
+    ("trigger session is not saved for startup restore", TriggerSessionIsNotSavedForStartupRestore),
+    ("controller supports 12 hour status time", ControllerSupports12HourStatusTime)
 };
 
 var failed = 0;
@@ -87,6 +90,9 @@ static void CorruptSettingsFallBackToDefaults()
     Assert(settings.IdleLockMinutes == 30, "idle lock minutes default should be 30");
     Assert(!settings.MouseJiggleEnabled, "mouse jiggle default should be false");
     Assert(settings.MouseJiggleSeconds == 60, "mouse jiggle seconds default should be 60");
+    Assert(!settings.StartMinimizedToTray, "start to tray default should be false");
+    Assert(!settings.RestoreLastSessionOnStartup, "restore session default should be false");
+    Assert(settings.Use24HourTime, "24-hour time default should be true");
 }
 
 static void TriggerProcessConditionMatches()
@@ -200,6 +206,64 @@ static void LocalControlParsesQuotedProcessCommand()
     Assert(command is not null, "process command should not be null");
     Assert(command?.Action == LocalControlAction.StartProcess, "process action should be selected");
     Assert(command!.ProcessName == "ffmpeg worker", "quoted process name should be preserved");
+}
+
+static void SavedDurationSessionRestoresRemainingTime()
+{
+    var now = DateTimeOffset.Now;
+    var session = new AwakeSession(
+        AwakeSessionKind.Duration,
+        now.AddMinutes(-5),
+        now.AddSeconds(90),
+        null,
+        true,
+        false);
+
+    var saved = SavedSessionSettings.FromActiveManualSession(session, now);
+    var restored = saved?.ToSession(now.AddMinutes(10));
+
+    Assert(saved is not null, "active manual duration session should be saved");
+    Assert(restored is not null, "saved duration session should restore");
+    Assert(restored!.EndsAt is not null, "restored duration should have an end time");
+    var restoredEndsAt = restored.EndsAt!.Value;
+    Assert((int)Math.Round((restoredEndsAt - now.AddMinutes(10)).TotalSeconds) == 90, "remaining time should be restored");
+    Assert(!restored.KeepDisplayOn, "session behavior should be preserved");
+}
+
+static void TriggerSessionIsNotSavedForStartupRestore()
+{
+    var session = new AwakeSession(
+        AwakeSessionKind.Indefinite,
+        DateTimeOffset.Now,
+        null,
+        null,
+        true,
+        true,
+        Origin: AwakeSessionOrigin.Trigger,
+        TriggerName: "AC power");
+
+    var saved = SavedSessionSettings.FromActiveManualSession(session, DateTimeOffset.Now);
+
+    Assert(saved is null, "trigger sessions should not be saved as manual startup sessions");
+}
+
+static void ControllerSupports12HourStatusTime()
+{
+    var awake = new FakeAwakeStateService();
+    var power = new FakePowerStatusProvider(new PowerStatusSnapshot(false, true, null));
+    using var controller = new AwakeController(awake, power) { Use24HourTime = false };
+    var startedAt = new DateTimeOffset(DateTime.Today.AddHours(13).AddMinutes(5));
+
+    controller.Start(new AwakeSession(
+        AwakeSessionKind.Indefinite,
+        startedAt,
+        null,
+        null,
+        true,
+        true));
+
+    Assert(controller.StatusDetails.Contains("1:05", StringComparison.Ordinal), "12-hour status should show 1:05");
+    Assert(!controller.StatusDetails.Contains("13:05", StringComparison.Ordinal), "12-hour status should not show 13:05");
 }
 
 static AwakeSession NewSession()

@@ -28,6 +28,9 @@ internal sealed partial class MainForm : Form
     private readonly CheckBox _preventSleepCheckBox = new();
     private readonly CheckBox _keepDisplayCheckBox = new();
     private readonly CheckBox _closeToTrayCheckBox = new();
+    private readonly CheckBox _startToTrayCheckBox = new();
+    private readonly CheckBox _restoreLastSessionCheckBox = new();
+    private readonly CheckBox _use24HourTimeCheckBox = new();
     private readonly CheckBox _lowBatteryProtectionCheckBox = new();
     private readonly NumericUpDown _lowBatteryThreshold = new();
     private readonly CheckBox _hotKeyEnabledCheckBox = new();
@@ -78,6 +81,7 @@ internal sealed partial class MainForm : Form
         StartLocalControlServer();
         RefreshProcessList();
         UpdateStatus();
+        RestoreLastSessionOnStartup();
 
         _statusTimer.Interval = 1000;
         _statusTimer.Tick += (_, _) =>

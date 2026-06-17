@@ -17,6 +17,9 @@ internal sealed partial class MainForm
         panel.Controls.Add(_preventSleepCheckBox);
         panel.Controls.Add(_keepDisplayCheckBox);
         panel.Controls.Add(_closeToTrayCheckBox);
+        panel.Controls.Add(_startToTrayCheckBox);
+        panel.Controls.Add(_restoreLastSessionCheckBox);
+        panel.Controls.Add(_use24HourTimeCheckBox);
         panel.Controls.Add(_hotKeyEnabledCheckBox);
         panel.Controls.Add(_launchAtLoginCheckBox);
         panel.Controls.Add(_notificationsEnabledCheckBox);
@@ -34,6 +37,9 @@ internal sealed partial class MainForm
         ConfigureCheckBox(_preventSleepCheckBox, "阻止系统睡眠");
         ConfigureCheckBox(_keepDisplayCheckBox, "同时保持屏幕常亮");
         ConfigureCheckBox(_closeToTrayCheckBox, "关闭窗口时最小化到托盘");
+        ConfigureCheckBox(_startToTrayCheckBox, "启动到托盘");
+        ConfigureCheckBox(_restoreLastSessionCheckBox, "启动恢复上次会话");
+        ConfigureCheckBox(_use24HourTimeCheckBox, "24 小时时间");
         ConfigureCheckBox(_hotKeyEnabledCheckBox, "快捷键 Ctrl+Alt+K");
         ConfigureCheckBox(_launchAtLoginCheckBox, "开机启动");
         ConfigureCheckBox(_notificationsEnabledCheckBox, "通知");
@@ -43,10 +49,17 @@ internal sealed partial class MainForm
         _preventSleepCheckBox.Checked = true;
         _keepDisplayCheckBox.Checked = true;
         _closeToTrayCheckBox.Checked = true;
+        _use24HourTimeCheckBox.Checked = true;
         _hotKeyEnabledCheckBox.Checked = true;
         _notificationsEnabledCheckBox.Checked = true;
         _allowScreenSaverCheckBox.Checked = true;
         _hotKeyEnabledCheckBox.CheckedChanged += (_, _) => ApplyHotKeyRegistration();
+        _use24HourTimeCheckBox.CheckedChanged += (_, _) =>
+        {
+            _controller.Use24HourTime = _use24HourTimeCheckBox.Checked;
+            _controller.Tick(DateTimeOffset.Now);
+            UpdateStatus();
+        };
     }
 
     private static void ConfigureCheckBox(CheckBox checkBox, string text)
