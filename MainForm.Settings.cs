@@ -89,24 +89,12 @@ internal sealed partial class MainForm
 
     private void ApplyTriggerSettingsToControls()
     {
-        var trigger = _settings.Triggers.FirstOrDefault() ?? new TriggerRule();
-        var condition = trigger.Conditions.FirstOrDefault() ?? new TriggerCondition();
-        var choice = TriggerConditionChoice.All.FirstOrDefault(item => item.Kind == condition.Kind)
-            ?? TriggerConditionChoice.All[0];
-
-        _settings.TriggersEnabled = _settings.TriggersEnabled && trigger.IsEnabled;
-        _triggersEnabledCheckBox.Checked = _settings.TriggersEnabled;
-        _triggerConditionComboBox.SelectedItem = choice;
-        _triggerProcessTextBox.Text = condition.TextValue ?? string.Empty;
-        _triggerBatteryThreshold.Value = ClampToRange(condition.ThresholdPercent, _triggerBatteryThreshold);
-        UpdateTriggerInputState();
+        LoadTriggerRulesFromSettings();
     }
 
     private void SaveTriggerSettingsFromControls()
     {
-        var rule = BuildTriggerRuleFromControls();
-        _settings.TriggersEnabled = _triggersEnabledCheckBox.Checked;
-        _settings.Triggers = [rule];
+        SaveTriggerRulesToSettings();
     }
 
     private static decimal ClampToRange(int value, NumericUpDown control)

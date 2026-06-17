@@ -7,6 +7,8 @@ var tests = new (string Name, Action Test)[]
     ("corrupt settings fall back to defaults", CorruptSettingsFallBackToDefaults),
     ("trigger process condition matches", TriggerProcessConditionMatches),
     ("trigger all mode requires every condition", TriggerAllModeRequiresEveryCondition),
+    ("trigger any mode accepts one matching condition", TriggerAnyModeAcceptsOneMatchingCondition),
+    ("trigger selector returns first matching rule", TriggerSelectorReturnsFirstMatchingRule),
     ("directory activity detects recent file", DirectoryActivityDetectsRecentFile),
     ("behavior settings normalize ranges", BehaviorSettingsNormalizeRanges),
     ("settings export import round trips", SettingsExportImportRoundTrips),
@@ -123,6 +125,41 @@ static void TriggerAllModeRequiresEveryCondition()
     };
 
     Assert(!evaluator.IsMatch(rule), "all mode should fail when any condition is false");
+}
+
+static void TriggerAnyModeAcceptsOneMatchingCondition()
+{
+    var evaluator = NewTriggerEvaluator(processes: ["ffmpeg"], power: new PowerStatusSnapshot(false, true, null));
+    var rule = new TriggerRule
+    {
+        MatchMode = TriggerMatchMode.Any,
+        Conditions =
+        [
+            new TriggerCondition { Kind = TriggerConditionKind.ProcessRunning, TextValue = "missing" },
+            new TriggerCondition { Kind = TriggerConditionKind.AcConnected }
+        ]
+    };
+
+    Assert(evaluator.IsMatch(rule), "any mode should pass when one condition is true");
+}
+
+static void TriggerSelectorReturnsFirstMatchingRule()
+{
+    var evaluator = NewTriggerEvaluator(processes: ["ffmpeg"]);
+    var first = new TriggerRule
+    {
+        Name = "first",
+        Conditions = [new TriggerCondition { Kind = TriggerConditionKind.ProcessRunning, TextValue = "missing" }]
+    };
+    var second = new TriggerRule
+    {
+        Name = "second",
+        Conditions = [new TriggerCondition { Kind = TriggerConditionKind.ProcessRunning, TextValue = "ffmpeg" }]
+    };
+
+    var selected = TriggerSelector.FirstMatching([first, second], evaluator);
+
+    Assert(ReferenceEquals(second, selected), "selector should return the first matching rule");
 }
 
 static TriggerEvaluator NewTriggerEvaluator(

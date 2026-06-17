@@ -43,6 +43,12 @@ internal sealed partial class MainForm : Form
     private readonly CheckBox _mouseJiggleCheckBox = new();
     private readonly NumericUpDown _mouseJiggleSeconds = new();
     private readonly CheckBox _triggersEnabledCheckBox = new();
+    private readonly List<TriggerRule> _triggerRules = [];
+    private readonly ListBox _triggerRulesListBox = new();
+    private readonly TextBox _triggerNameTextBox = new();
+    private readonly CheckBox _triggerRuleEnabledCheckBox = new();
+    private readonly ComboBox _triggerMatchModeComboBox = new();
+    private readonly ListBox _triggerConditionsListBox = new();
     private readonly ComboBox _triggerConditionComboBox = new();
     private readonly TextBox _triggerProcessTextBox = new();
     private readonly NumericUpDown _triggerBatteryThreshold = new();
@@ -61,6 +67,7 @@ internal sealed partial class MainForm : Form
     private AppSettings _settings;
     private bool _allowExit;
     private bool _hotKeyRegistered;
+    private bool _updatingTriggerEditor;
 
     public MainForm()
     {

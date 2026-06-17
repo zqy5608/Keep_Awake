@@ -6,45 +6,124 @@ internal sealed partial class MainForm
     {
         var group = new GroupBox
         {
-            Text = "Trigger v1",
+            Text = "Triggers",
             Dock = DockStyle.Fill,
             AutoSize = true,
             Padding = new Padding(14),
             Margin = new Padding(0, 12, 0, 0)
         };
 
+        var root = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 2, RowCount = 2 };
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+
+        _triggersEnabledCheckBox.Text = "启用 Trigger";
+        _triggersEnabledCheckBox.AutoSize = true;
+        root.Controls.Add(_triggersEnabledCheckBox, 0, 0);
+        root.SetColumnSpan(_triggersEnabledCheckBox, 2);
+        root.Controls.Add(BuildTriggerRuleListPanel(), 0, 1);
+        root.Controls.Add(BuildTriggerDetailPanel(), 1, 1);
+        group.Controls.Add(root);
+        return group;
+    }
+
+    private Control BuildTriggerRuleListPanel()
+    {
         var panel = new FlowLayoutPanel
         {
-            Dock = DockStyle.Fill,
             AutoSize = true,
-            FlowDirection = FlowDirection.LeftToRight,
-            WrapContents = true
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            Margin = new Padding(0, 8, 16, 0)
         };
 
-        _triggersEnabledCheckBox.Text = "启用";
-        _triggersEnabledCheckBox.AutoSize = true;
-        _triggersEnabledCheckBox.Margin = new Padding(0, 4, 16, 0);
+        _triggerRulesListBox.Width = 210;
+        _triggerRulesListBox.Height = 116;
+        _triggerRulesListBox.SelectedIndexChanged += (_, _) => LoadSelectedTriggerRule();
+
+        var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        buttons.Controls.Add(NewSmallButton("新增", (_, _) => AddTriggerRule()));
+        buttons.Controls.Add(NewSmallButton("删除", (_, _) => RemoveSelectedTriggerRule()));
+
+        panel.Controls.Add(_triggerRulesListBox);
+        panel.Controls.Add(buttons);
+        return panel;
+    }
+
+    private Control BuildTriggerDetailPanel()
+    {
+        var panel = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 4, RowCount = 4, Margin = new Padding(0, 8, 0, 0) };
+        panel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        panel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+
+        _triggerNameTextBox.Width = 180;
+        _triggerNameTextBox.TextChanged += (_, _) => UpdateSelectedTriggerRuleFromControls();
+        _triggerRuleEnabledCheckBox.Text = "启用此规则";
+        _triggerRuleEnabledCheckBox.AutoSize = true;
+        _triggerRuleEnabledCheckBox.CheckedChanged += (_, _) => UpdateSelectedTriggerRuleFromControls();
+        _triggerMatchModeComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+        _triggerMatchModeComboBox.Width = 120;
+        _triggerMatchModeComboBox.Items.AddRange(TriggerMatchModeChoice.All);
+        _triggerMatchModeComboBox.SelectedIndexChanged += (_, _) => UpdateSelectedTriggerRuleFromControls();
+
+        _triggerConditionsListBox.Width = 260;
+        _triggerConditionsListBox.Height = 84;
+        _triggerConditionsListBox.SelectedIndexChanged += (_, _) => LoadSelectedTriggerCondition();
+
+        var conditionButtons = BuildTriggerConditionButtons();
+        var conditionEditor = BuildTriggerConditionEditor();
+        panel.Controls.Add(NewLabel("名称"), 0, 0);
+        panel.Controls.Add(_triggerNameTextBox, 1, 0);
+        panel.Controls.Add(_triggerRuleEnabledCheckBox, 2, 0);
+        panel.Controls.Add(_triggerMatchModeComboBox, 3, 0);
+        panel.Controls.Add(NewLabel("条件"), 0, 1);
+        panel.Controls.Add(_triggerConditionsListBox, 1, 1);
+        panel.SetColumnSpan(_triggerConditionsListBox, 3);
+        panel.Controls.Add(conditionButtons, 1, 2);
+        panel.SetColumnSpan(conditionButtons, 3);
+        panel.Controls.Add(conditionEditor, 1, 3);
+        panel.SetColumnSpan(conditionEditor, 3);
+        return panel;
+    }
+
+    private Control BuildTriggerConditionButtons()
+    {
+        var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
+        buttons.Controls.Add(NewSmallButton("新增条件", (_, _) => AddTriggerCondition()));
+        buttons.Controls.Add(NewSmallButton("删除条件", (_, _) => RemoveSelectedTriggerCondition()));
+        return buttons;
+    }
+
+    private Control BuildTriggerConditionEditor()
+    {
+        var panel = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.LeftToRight, WrapContents = true };
 
         _triggerConditionComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
         _triggerConditionComboBox.Width = 150;
         _triggerConditionComboBox.Items.AddRange(TriggerConditionChoice.All);
-        _triggerConditionComboBox.SelectedIndexChanged += (_, _) => UpdateTriggerInputState();
+        _triggerConditionComboBox.SelectedIndexChanged += (_, _) =>
+        {
+            UpdateTriggerInputState();
+            UpdateSelectedTriggerConditionFromControls();
+        };
 
         _triggerProcessTextBox.Width = 180;
         _triggerProcessTextBox.PlaceholderText = "进程名，如 Code.exe";
+        _triggerProcessTextBox.TextChanged += (_, _) => UpdateSelectedTriggerConditionFromControls();
 
         _triggerBatteryThreshold.Minimum = 1;
         _triggerBatteryThreshold.Maximum = 100;
         _triggerBatteryThreshold.Value = 50;
         _triggerBatteryThreshold.Width = 64;
+        _triggerBatteryThreshold.ValueChanged += (_, _) => UpdateSelectedTriggerConditionFromControls();
 
-        panel.Controls.Add(_triggersEnabledCheckBox);
         panel.Controls.Add(_triggerConditionComboBox);
         panel.Controls.Add(_triggerProcessTextBox);
         panel.Controls.Add(_triggerBatteryThreshold);
         panel.Controls.Add(new Label { Text = "%", AutoSize = true, Margin = new Padding(0, 5, 0, 0) });
-        group.Controls.Add(panel);
-        return group;
+        return panel;
     }
 
     private void HandleTriggers()
@@ -55,10 +134,13 @@ internal sealed partial class MainForm
             return;
         }
 
-        var rule = BuildTriggerRuleFromControls();
-        var isActive = _triggersEnabledCheckBox.Checked && _triggerEvaluator.IsMatch(rule);
+        UpdateSelectedTriggerRuleFromControls();
+        UpdateSelectedTriggerConditionFromControls();
+        var activeRule = _triggersEnabledCheckBox.Checked
+            ? TriggerSelector.FirstMatching(_triggerRules, _triggerEvaluator)
+            : null;
 
-        if (!isActive)
+        if (activeRule is null)
         {
             if (current?.Origin == AwakeSessionOrigin.Trigger)
             {
@@ -68,36 +150,12 @@ internal sealed partial class MainForm
             return;
         }
 
-        if (current?.Origin == AwakeSessionOrigin.Trigger && current.TriggerName == rule.Name)
+        if (current?.Origin == AwakeSessionOrigin.Trigger && current.TriggerName == activeRule.Name)
         {
             return;
         }
 
-        StartSession(CreateTriggerSession(rule));
-    }
-
-    private TriggerRule BuildTriggerRuleFromControls()
-    {
-        var choice = _triggerConditionComboBox.SelectedItem as TriggerConditionChoice
-            ?? TriggerConditionChoice.All[0];
-
-        return new TriggerRule
-        {
-            Name = "Trigger v1",
-            IsEnabled = _triggersEnabledCheckBox.Checked,
-            MatchMode = TriggerMatchMode.All,
-            PreventSystemSleep = _preventSleepCheckBox.Checked,
-            KeepDisplayOn = _keepDisplayCheckBox.Checked,
-            Conditions =
-            [
-                new TriggerCondition
-                {
-                    Kind = choice.Kind,
-                    TextValue = _triggerProcessTextBox.Text,
-                    ThresholdPercent = (int)_triggerBatteryThreshold.Value
-                }
-            ]
-        };
+        StartSession(CreateTriggerSession(activeRule));
     }
 
     private AwakeSession CreateTriggerSession(TriggerRule rule)
@@ -115,27 +173,15 @@ internal sealed partial class MainForm
             rule.Name);
     }
 
-    private void UpdateTriggerInputState()
+    private static Label NewLabel(string text)
     {
-        var choice = _triggerConditionComboBox.SelectedItem as TriggerConditionChoice;
-        var needsProcess = choice?.NeedsProcessName == true;
-        var needsThreshold = choice?.NeedsBatteryThreshold == true;
-        _triggerProcessTextBox.Enabled = needsProcess;
-        _triggerBatteryThreshold.Enabled = needsThreshold;
+        return new Label { Text = text, AutoSize = true, Margin = new Padding(0, 6, 8, 0) };
     }
 
-    private sealed record TriggerConditionChoice(string Label, TriggerConditionKind Kind, bool NeedsProcessName, bool NeedsBatteryThreshold)
+    private static Button NewSmallButton(string text, EventHandler click)
     {
-        public static readonly TriggerConditionChoice[] All =
-        [
-            new("进程正在运行", TriggerConditionKind.ProcessRunning, true, false),
-            new("前台进程是", TriggerConditionKind.ForegroundProcess, true, false),
-            new("已接入电源", TriggerConditionKind.AcConnected, false, false),
-            new("未接入电源", TriggerConditionKind.AcDisconnected, false, false),
-            new("电池高于阈值", TriggerConditionKind.BatteryAboveThreshold, false, true),
-            new("电池低于阈值", TriggerConditionKind.BatteryBelowThreshold, false, true)
-        ];
-
-        public override string ToString() => Label;
+        var button = new Button { Text = text, AutoSize = true };
+        button.Click += click;
+        return button;
     }
 }

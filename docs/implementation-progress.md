@@ -22,6 +22,7 @@ This file tracks each implementation round from the feature plan. A round is onl
 | 8 | History and settings portability | Complete | `dotnet build .\KeepAwake.csproj`; settings import/export check; startup smoke | `feat: add history and settings portability` |
 | 9 | Local control CLI | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; CLI smoke covered `status`, `start --duration 1m`, `stop` against the running app | `feat: add local control CLI` |
 | 10 | Startup behavior and clock format | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; startup smoke verified tray-only start, restored manual session, and 12-hour status text | `feat: add startup session restore` |
+| 11 | Multi-rule Trigger editor | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; startup smoke loaded two Trigger rules and verified the second matching rule started a Trigger session | `feat: add multi-rule trigger editor` |
 
 ## Notes
 
