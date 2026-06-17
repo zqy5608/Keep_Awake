@@ -48,4 +48,19 @@ internal sealed class AppSettingsStore(string filePath)
 
         File.WriteAllText(filePath, JsonSerializer.Serialize(settings, JsonOptions));
     }
+
+    public void ExportTo(string destinationPath, AppSettings settings)
+    {
+        settings.Normalize();
+        File.WriteAllText(destinationPath, JsonSerializer.Serialize(settings, JsonOptions));
+    }
+
+    public AppSettings ImportFrom(string sourcePath)
+    {
+        var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(sourcePath), JsonOptions)
+            ?? new AppSettings();
+        settings.Normalize();
+        Save(settings);
+        return settings;
+    }
 }

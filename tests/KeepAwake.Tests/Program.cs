@@ -8,7 +8,8 @@ var tests = new (string Name, Action Test)[]
     ("trigger process condition matches", TriggerProcessConditionMatches),
     ("trigger all mode requires every condition", TriggerAllModeRequiresEveryCondition),
     ("directory activity detects recent file", DirectoryActivityDetectsRecentFile),
-    ("behavior settings normalize ranges", BehaviorSettingsNormalizeRanges)
+    ("behavior settings normalize ranges", BehaviorSettingsNormalizeRanges),
+    ("settings export import round trips", SettingsExportImportRoundTrips)
 };
 
 var failed = 0;
@@ -156,6 +157,21 @@ static void BehaviorSettingsNormalizeRanges()
     Assert(settings.MouseJiggleSeconds == 15, "mouse jiggle seconds should clamp low");
     Assert(settings.DriveAliveIntervalSeconds == 15, "drive alive seconds should clamp low");
     Assert(settings.DirectoryActivityQuietSeconds == 5, "directory activity seconds should clamp low");
+}
+
+static void SettingsExportImportRoundTrips()
+{
+    var directory = Path.Combine(Path.GetTempPath(), "KeepAwake.Tests", Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(directory);
+    var store = new AppSettingsStore(Path.Combine(directory, "settings.json"));
+    var exported = Path.Combine(directory, "export.json");
+    var settings = new AppSettings { KeepDisplayOn = false, IdleLockEnabled = true };
+
+    store.ExportTo(exported, settings);
+    var imported = store.ImportFrom(exported);
+
+    Assert(!imported.KeepDisplayOn, "import should preserve display setting");
+    Assert(imported.IdleLockEnabled, "import should preserve behavior setting");
 }
 
 static AwakeSession NewSession()

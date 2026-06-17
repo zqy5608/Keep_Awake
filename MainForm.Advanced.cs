@@ -27,6 +27,7 @@ internal sealed partial class MainForm
 
         BuildDriveAliveControls(panel);
         BuildDirectoryActivityControls(panel);
+        BuildConfigControls(panel);
 
         _debugButton.Text = "Debug";
         _debugButton.AutoSize = true;
@@ -84,6 +85,49 @@ internal sealed partial class MainForm
         panel.Controls.Add(browseButton);
         panel.Controls.Add(_directoryQuietSeconds);
         panel.Controls.Add(new Label { Text = "秒内", AutoSize = true, Margin = new Padding(0, 5, 16, 0) });
+    }
+
+    private void BuildConfigControls(FlowLayoutPanel panel)
+    {
+        var exportButton = new Button { Text = "导出配置", AutoSize = true };
+        exportButton.Click += (_, _) => ExportSettings();
+
+        var importButton = new Button { Text = "导入配置", AutoSize = true };
+        importButton.Click += (_, _) => ImportSettings();
+
+        panel.Controls.Add(exportButton);
+        panel.Controls.Add(importButton);
+    }
+
+    private void ExportSettings()
+    {
+        SaveSettingsFromControls();
+        using var dialog = new SaveFileDialog
+        {
+            Filter = "JSON (*.json)|*.json",
+            FileName = "keep-awake-settings.json"
+        };
+
+        if (dialog.ShowDialog(this) == DialogResult.OK)
+        {
+            _settingsStore.ExportTo(dialog.FileName, _settings);
+            ShowNotification("Keep Awake", "配置已导出。");
+        }
+    }
+
+    private void ImportSettings()
+    {
+        using var dialog = new OpenFileDialog
+        {
+            Filter = "JSON (*.json)|*.json"
+        };
+
+        if (dialog.ShowDialog(this) == DialogResult.OK)
+        {
+            _settings = _settingsStore.ImportFrom(dialog.FileName);
+            ApplySettingsToControls();
+            ShowNotification("Keep Awake", "配置已导入。");
+        }
     }
 
     private void BrowseDirectoryActivityPath()
@@ -169,6 +213,9 @@ internal sealed partial class MainForm
         builder.AppendLine();
         builder.AppendLine("Recent Events:");
         builder.AppendLine(_activityLog.ToDisplayText());
+        builder.AppendLine();
+        builder.AppendLine("History:");
+        builder.AppendLine(_historyTracker.BuildSummary());
         return builder.ToString();
     }
 }

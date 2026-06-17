@@ -146,15 +146,29 @@ internal sealed partial class MainForm
 
     private void StopSession(string details = "已手动停止。")
     {
-        var title = _controller.CurrentSession?.Title;
+        var session = _controller.CurrentSession;
+        var title = session?.Title;
         _controller.Stop(details);
         UpdateStatus();
 
-        if (title is not null)
+        if (session is not null)
         {
+            _historyTracker.Record(session, DateTimeOffset.Now, details);
             _activityLog.Add($"{title} stopped");
             ShowNotification("Keep Awake", $"{title} 已停止。");
         }
+    }
+
+    private void RecordTickEndedSession(AwakeSession? sessionBeforeTick)
+    {
+        if (sessionBeforeTick is null || _controller.CurrentSession is not null)
+        {
+            return;
+        }
+
+        _historyTracker.Record(sessionBeforeTick, DateTimeOffset.Now, _controller.StatusDetails);
+        _activityLog.Add($"{sessionBeforeTick.Title} ended automatically");
+        ShowNotification("Keep Awake", $"{sessionBeforeTick.Title} 已结束。");
     }
 
     private sealed record ProcessChoice(string ProcessName, string DisplayName)
