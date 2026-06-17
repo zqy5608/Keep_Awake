@@ -66,7 +66,8 @@ internal sealed partial class MainForm
             new(T("Bluetooth 设备已连接", "Bluetooth device connected"), TriggerConditionKind.BluetoothDeviceConnected, true, false, T("可留空，或填设备名/ID", "Blank for any, or enter device name/ID"), string.Empty),
             new(T("音频设备可用", "Audio device available"), TriggerConditionKind.AudioDeviceAvailable, true, false, T("可留空，或填设备名/ID", "Blank for any, or enter device name/ID"), string.Empty),
             new(T("摄像头正在使用", "Camera in use"), TriggerConditionKind.CameraInUse, false, false, string.Empty, string.Empty),
-            new(T("麦克风正在使用", "Microphone in use"), TriggerConditionKind.MicrophoneInUse, false, false, string.Empty, string.Empty)
+            new(T("麦克风正在使用", "Microphone in use"), TriggerConditionKind.MicrophoneInUse, false, false, string.Empty, string.Empty),
+            new(T("音频输出正在使用", "Audio output in use"), TriggerConditionKind.AudioOutputInUse, false, false, string.Empty, string.Empty)
         ];
 
         public static TriggerConditionChoice FromKind(TriggerConditionKind kind)

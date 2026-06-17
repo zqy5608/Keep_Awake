@@ -61,6 +61,7 @@ internal sealed class TriggerEvaluator(
             TriggerConditionKind.AudioDeviceAvailable => deviceStatusProvider.HasAudioDevice(condition.TextValue),
             TriggerConditionKind.CameraInUse => deviceUsageProvider.IsCameraInUse(),
             TriggerConditionKind.MicrophoneInUse => deviceUsageProvider.IsMicrophoneInUse(),
+            TriggerConditionKind.AudioOutputInUse => deviceUsageProvider.IsAudioOutputInUse(),
             _ => false
         };
     }

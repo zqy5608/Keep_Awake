@@ -7,6 +7,8 @@ internal interface IDeviceUsageProvider
     bool IsCameraInUse();
 
     bool IsMicrophoneInUse();
+
+    bool IsAudioOutputInUse();
 }
 
 internal sealed class WindowsDeviceUsageProvider : IDeviceUsageProvider
@@ -21,6 +23,11 @@ internal sealed class WindowsDeviceUsageProvider : IDeviceUsageProvider
     public bool IsMicrophoneInUse()
     {
         return IsCapabilityInUse("microphone");
+    }
+
+    public bool IsAudioOutputInUse()
+    {
+        return AudioOutputUsageProvider.IsDefaultOutputActive();
     }
 
     private static bool IsCapabilityInUse(string capabilityName)

@@ -27,7 +27,8 @@ internal enum TriggerConditionKind
     BluetoothDeviceConnected,
     AudioDeviceAvailable,
     CameraInUse,
-    MicrophoneInUse
+    MicrophoneInUse,
+    AudioOutputInUse
 }
 
 internal sealed class TriggerRule

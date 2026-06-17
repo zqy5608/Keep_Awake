@@ -256,14 +256,15 @@ static void TriggerDeviceConditionsMatch()
 
 static void TriggerDeviceUsageConditionsMatch()
 {
-    var evaluator = NewTriggerEvaluator(cameraInUse: true, microphoneInUse: true);
+    var evaluator = NewTriggerEvaluator(cameraInUse: true, microphoneInUse: true, audioOutputInUse: true);
     var rule = new TriggerRule
     {
         MatchMode = TriggerMatchMode.All,
         Conditions =
         [
             new TriggerCondition { Kind = TriggerConditionKind.CameraInUse },
-            new TriggerCondition { Kind = TriggerConditionKind.MicrophoneInUse }
+            new TriggerCondition { Kind = TriggerConditionKind.MicrophoneInUse },
+            new TriggerCondition { Kind = TriggerConditionKind.AudioOutputInUse }
         ]
     };
 
@@ -338,7 +339,8 @@ static TriggerEvaluator NewTriggerEvaluator(
     string[]? bluetoothDevices = null,
     string[]? audioDevices = null,
     bool cameraInUse = false,
-    bool microphoneInUse = false)
+    bool microphoneInUse = false,
+    bool audioOutputInUse = false)
 {
     return new TriggerEvaluator(
         new FakeProcessStatusProvider(processes ?? []),
@@ -349,7 +351,7 @@ static TriggerEvaluator NewTriggerEvaluator(
         new FakeStorageStatusProvider(mountedDrives ?? []),
         new FakeSystemActivityProvider(activity ?? new SystemActivitySnapshot(0, 0, 0, 0)),
         new FakeDeviceStatusProvider(usbDevices ?? [], bluetoothDevices ?? [], audioDevices ?? []),
-        new FakeDeviceUsageProvider(cameraInUse, microphoneInUse));
+        new FakeDeviceUsageProvider(cameraInUse, microphoneInUse, audioOutputInUse));
 }
 
 static void DirectoryActivityDetectsRecentFile()
@@ -640,9 +642,11 @@ internal sealed class FakeDeviceStatusProvider(string[] usbDevices, string[] blu
     }
 }
 
-internal sealed class FakeDeviceUsageProvider(bool cameraInUse, bool microphoneInUse) : IDeviceUsageProvider
+internal sealed class FakeDeviceUsageProvider(bool cameraInUse, bool microphoneInUse, bool audioOutputInUse) : IDeviceUsageProvider
 {
     public bool IsCameraInUse() => cameraInUse;
 
     public bool IsMicrophoneInUse() => microphoneInUse;
+
+    public bool IsAudioOutputInUse() => audioOutputInUse;
 }
