@@ -123,6 +123,8 @@ internal sealed partial class MainForm
         _triggerNameTextBox.Text = rule?.Name ?? string.Empty;
         _triggerRuleEnabledCheckBox.Checked = rule?.IsEnabled == true;
         _triggerMatchModeComboBox.SelectedItem = TriggerMatchModeChoice.FromMode(rule?.MatchMode ?? TriggerMatchMode.All);
+        _triggerPriority.Value = ClampToRange(rule?.Priority ?? 0, _triggerPriority);
+        _triggerConflictComboBox.SelectedItem = TriggerConflictPolicyChoice.FromPolicy(rule?.ConflictPolicy ?? TriggerConflictPolicy.KeepManualSession);
         UpdateTriggerHitCountLabel(rule);
         _updatingTriggerEditor = false;
         RefreshTriggerConditionList(0);
@@ -151,6 +153,8 @@ internal sealed partial class MainForm
         rule.Name = string.IsNullOrWhiteSpace(_triggerNameTextBox.Text) ? "Trigger" : _triggerNameTextBox.Text.Trim();
         rule.IsEnabled = _triggerRuleEnabledCheckBox.Checked;
         rule.MatchMode = (_triggerMatchModeComboBox.SelectedItem as TriggerMatchModeChoice)?.Mode ?? TriggerMatchMode.All;
+        rule.Priority = (int)_triggerPriority.Value;
+        rule.ConflictPolicy = (_triggerConflictComboBox.SelectedItem as TriggerConflictPolicyChoice)?.Policy ?? TriggerConflictPolicy.KeepManualSession;
         rule.PreventSystemSleep = _preventSleepCheckBox.Checked;
         rule.KeepDisplayOn = _keepDisplayCheckBox.Checked;
         _triggerRulesListBox.Refresh();

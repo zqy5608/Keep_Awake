@@ -8,7 +8,7 @@ internal sealed partial class MainForm
         {
             var state = Rule.IsEnabled ? T("启用", "On") : T("停用", "Off");
             var hits = T($"命中 {Rule.HitCount}", $"Hits {Rule.HitCount}");
-            return $"{state} - {Rule.Name} ({hits})";
+            return $"{state} - P{Rule.Priority} - {Rule.Name} ({hits})";
         }
     }
 
@@ -37,6 +37,22 @@ internal sealed partial class MainForm
         public static TriggerMatchModeChoice FromMode(TriggerMatchMode mode)
         {
             return All.First(item => item.Mode == mode);
+        }
+
+        public override string ToString() => Label;
+    }
+
+    private sealed record TriggerConflictPolicyChoice(string Label, TriggerConflictPolicy Policy)
+    {
+        public static readonly TriggerConflictPolicyChoice[] All =
+        [
+            new(T("保留手动会话", "Keep manual session"), TriggerConflictPolicy.KeepManualSession),
+            new(T("覆盖手动会话", "Override manual session"), TriggerConflictPolicy.OverrideManualSession)
+        ];
+
+        public static TriggerConflictPolicyChoice FromPolicy(TriggerConflictPolicy policy)
+        {
+            return All.First(item => item.Policy == policy);
         }
 
         public override string ToString() => Label;

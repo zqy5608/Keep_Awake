@@ -55,6 +55,8 @@ internal sealed partial class MainForm : Form
     private readonly TextBox _triggerNameTextBox = new();
     private readonly CheckBox _triggerRuleEnabledCheckBox = new();
     private readonly ComboBox _triggerMatchModeComboBox = new();
+    private readonly NumericUpDown _triggerPriority = new();
+    private readonly ComboBox _triggerConflictComboBox = new();
     private readonly ListBox _triggerConditionsListBox = new();
     private readonly ComboBox _triggerConditionComboBox = new();
     private readonly TextBox _triggerProcessTextBox = new();

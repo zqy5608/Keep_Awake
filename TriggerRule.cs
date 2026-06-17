@@ -6,6 +6,12 @@ internal enum TriggerMatchMode
     Any
 }
 
+internal enum TriggerConflictPolicy
+{
+    KeepManualSession = 0,
+    OverrideManualSession = 1
+}
+
 internal enum TriggerConditionKind
 {
     ProcessRunning = 0,
@@ -51,6 +57,10 @@ internal sealed class TriggerRule
 
     public TriggerMatchMode MatchMode { get; set; } = TriggerMatchMode.All;
 
+    public int Priority { get; set; }
+
+    public TriggerConflictPolicy ConflictPolicy { get; set; } = TriggerConflictPolicy.KeepManualSession;
+
     public List<TriggerCondition> Conditions { get; set; } = [new()];
 
     public bool PreventSystemSleep { get; set; } = true;
@@ -75,6 +85,7 @@ internal sealed class TriggerRule
         }
 
         HitCount = Math.Max(0, HitCount);
+        Priority = Math.Clamp(Priority, -100, 100);
 
         if (Conditions.Count == 0)
         {

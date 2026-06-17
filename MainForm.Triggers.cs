@@ -56,7 +56,7 @@ internal sealed partial class MainForm
 
     private Control BuildTriggerDetailPanel()
     {
-        var panel = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 4, RowCount = 4, Margin = new Padding(0, 8, 0, 0) };
+        var panel = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 4, RowCount = 5, Margin = new Padding(0, 8, 0, 0) };
         panel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         panel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -71,6 +71,14 @@ internal sealed partial class MainForm
         _triggerMatchModeComboBox.Width = 120;
         _triggerMatchModeComboBox.Items.AddRange(TriggerMatchModeChoice.All);
         _triggerMatchModeComboBox.SelectedIndexChanged += (_, _) => UpdateSelectedTriggerRuleFromControls();
+        _triggerPriority.Minimum = -100;
+        _triggerPriority.Maximum = 100;
+        _triggerPriority.Width = 64;
+        _triggerPriority.ValueChanged += (_, _) => UpdateSelectedTriggerRuleFromControls();
+        _triggerConflictComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+        _triggerConflictComboBox.Width = 150;
+        _triggerConflictComboBox.Items.AddRange(TriggerConflictPolicyChoice.All);
+        _triggerConflictComboBox.SelectedIndexChanged += (_, _) => UpdateSelectedTriggerRuleFromControls();
 
         _triggerConditionsListBox.Width = 260;
         _triggerConditionsListBox.Height = 84;
@@ -82,12 +90,16 @@ internal sealed partial class MainForm
         panel.Controls.Add(_triggerNameTextBox, 1, 0);
         panel.Controls.Add(_triggerRuleEnabledCheckBox, 2, 0);
         panel.Controls.Add(_triggerMatchModeComboBox, 3, 0);
-        panel.Controls.Add(NewLabel(T("条件", "Conditions")), 0, 1);
-        panel.Controls.Add(_triggerConditionsListBox, 1, 1);
+        panel.Controls.Add(NewLabel(T("优先级", "Priority")), 0, 1);
+        panel.Controls.Add(_triggerPriority, 1, 1);
+        panel.Controls.Add(NewLabel(T("冲突", "Conflict")), 2, 1);
+        panel.Controls.Add(_triggerConflictComboBox, 3, 1);
+        panel.Controls.Add(NewLabel(T("条件", "Conditions")), 0, 2);
+        panel.Controls.Add(_triggerConditionsListBox, 1, 2);
         panel.SetColumnSpan(_triggerConditionsListBox, 3);
-        panel.Controls.Add(conditionButtons, 1, 2);
+        panel.Controls.Add(conditionButtons, 1, 3);
         panel.SetColumnSpan(conditionButtons, 3);
-        panel.Controls.Add(conditionEditor, 1, 3);
+        panel.Controls.Add(conditionEditor, 1, 4);
         panel.SetColumnSpan(conditionEditor, 3);
         return panel;
     }
@@ -135,15 +147,10 @@ internal sealed partial class MainForm
     private void HandleTriggers()
     {
         var current = _controller.CurrentSession;
-        if (current?.Origin == AwakeSessionOrigin.Manual)
-        {
-            return;
-        }
-
         UpdateSelectedTriggerRuleFromControls();
         UpdateSelectedTriggerConditionFromControls();
         var activeRule = _triggersEnabledCheckBox.Checked
-            ? TriggerSelector.FirstMatching(_triggerRules, _triggerEvaluator)
+            ? TriggerSelector.BestMatching(_triggerRules, _triggerEvaluator)
             : null;
 
         if (activeRule is null)
@@ -153,6 +160,11 @@ internal sealed partial class MainForm
                 StopSession(T("Trigger 条件不再满足。", "Trigger conditions no longer match."));
             }
 
+            return;
+        }
+
+        if (current?.Origin == AwakeSessionOrigin.Manual && !TriggerSelector.CanStartDuringManualSession(activeRule))
+        {
             return;
         }
 
