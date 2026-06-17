@@ -7,7 +7,8 @@ internal sealed class TriggerEvaluator(
     INetworkStatusProvider networkStatusProvider,
     IDisplayStatusProvider displayStatusProvider,
     IStorageStatusProvider storageStatusProvider,
-    ISystemActivityProvider systemActivityProvider)
+    ISystemActivityProvider systemActivityProvider,
+    IDeviceStatusProvider deviceStatusProvider)
 {
     public static TriggerEvaluator CreateDefault()
     {
@@ -18,7 +19,8 @@ internal sealed class TriggerEvaluator(
             new WindowsNetworkStatusProvider(),
             new WindowsDisplayStatusProvider(),
             new WindowsStorageStatusProvider(),
-            new WindowsSystemActivityProvider());
+            new WindowsSystemActivityProvider(),
+            new WindowsDeviceStatusProvider());
     }
 
     public bool IsMatch(TriggerRule rule)
@@ -51,6 +53,9 @@ internal sealed class TriggerEvaluator(
             TriggerConditionKind.CpuUsageAboveThreshold => systemActivityProvider.GetCurrent().CpuPercent >= condition.ThresholdPercent,
             TriggerConditionKind.DiskThroughputAboveThreshold => BytesPerSecondIsAtLeast(systemActivityProvider.GetCurrent().DiskBytesPerSecond, condition),
             TriggerConditionKind.NetworkThroughputAboveThreshold => BytesPerSecondIsAtLeast(systemActivityProvider.GetCurrent().NetworkBytesPerSecond, condition),
+            TriggerConditionKind.UsbDeviceConnected => deviceStatusProvider.HasUsbDevice(condition.TextValue),
+            TriggerConditionKind.BluetoothDeviceConnected => deviceStatusProvider.HasBluetoothDevice(condition.TextValue),
+            TriggerConditionKind.AudioDeviceAvailable => deviceStatusProvider.HasAudioDevice(condition.TextValue),
             _ => false
         };
     }

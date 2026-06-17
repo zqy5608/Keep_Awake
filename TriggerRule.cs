@@ -21,7 +21,10 @@ internal enum TriggerConditionKind
     DriveMounted,
     CpuUsageAboveThreshold,
     DiskThroughputAboveThreshold,
-    NetworkThroughputAboveThreshold
+    NetworkThroughputAboveThreshold,
+    UsbDeviceConnected,
+    BluetoothDeviceConnected,
+    AudioDeviceAvailable
 }
 
 internal sealed class TriggerRule

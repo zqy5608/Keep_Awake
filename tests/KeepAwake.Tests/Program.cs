@@ -12,6 +12,7 @@ var tests = new (string Name, Action Test)[]
     ("trigger network and storage conditions match", TriggerNetworkAndStorageConditionsMatch),
     ("trigger external display condition matches", TriggerExternalDisplayConditionMatches),
     ("trigger system activity conditions match", TriggerSystemActivityConditionsMatch),
+    ("trigger device conditions match", TriggerDeviceConditionsMatch),
     ("directory activity detects recent file", DirectoryActivityDetectsRecentFile),
     ("behavior settings normalize ranges", BehaviorSettingsNormalizeRanges),
     ("settings export import round trips", SettingsExportImportRoundTrips),
@@ -223,6 +224,26 @@ static void TriggerSystemActivityConditionsMatch()
     Assert(evaluator.IsMatch(rule), "system activity conditions should match configured sample");
 }
 
+static void TriggerDeviceConditionsMatch()
+{
+    var evaluator = NewTriggerEvaluator(
+        usbDevices: ["USB\\VID_1234"],
+        bluetoothDevices: ["Bluetooth Keyboard"],
+        audioDevices: ["Speakers"]);
+    var rule = new TriggerRule
+    {
+        MatchMode = TriggerMatchMode.All,
+        Conditions =
+        [
+            new TriggerCondition { Kind = TriggerConditionKind.UsbDeviceConnected, TextValue = "VID_1234" },
+            new TriggerCondition { Kind = TriggerConditionKind.BluetoothDeviceConnected, TextValue = "keyboard" },
+            new TriggerCondition { Kind = TriggerConditionKind.AudioDeviceAvailable, TextValue = "speaker" }
+        ]
+    };
+
+    Assert(evaluator.IsMatch(rule), "device conditions should match configured fakes");
+}
+
 static TriggerEvaluator NewTriggerEvaluator(
     string[]? processes = null,
     string? foregroundProcess = null,
@@ -232,7 +253,10 @@ static TriggerEvaluator NewTriggerEvaluator(
     string[]? onlineInterfaces = null,
     bool externalDisplayConnected = false,
     string[]? mountedDrives = null,
-    SystemActivitySnapshot? activity = null)
+    SystemActivitySnapshot? activity = null,
+    string[]? usbDevices = null,
+    string[]? bluetoothDevices = null,
+    string[]? audioDevices = null)
 {
     return new TriggerEvaluator(
         new FakeProcessStatusProvider(processes ?? []),
@@ -241,7 +265,8 @@ static TriggerEvaluator NewTriggerEvaluator(
         new FakeNetworkStatusProvider(localIps ?? [], dnsServers ?? [], onlineInterfaces ?? []),
         new FakeDisplayStatusProvider(externalDisplayConnected),
         new FakeStorageStatusProvider(mountedDrives ?? []),
-        new FakeSystemActivityProvider(activity ?? new SystemActivitySnapshot(0, 0, 0)));
+        new FakeSystemActivityProvider(activity ?? new SystemActivitySnapshot(0, 0, 0)),
+        new FakeDeviceStatusProvider(usbDevices ?? [], bluetoothDevices ?? [], audioDevices ?? []));
 }
 
 static void DirectoryActivityDetectsRecentFile()
@@ -496,4 +521,29 @@ internal sealed class FakeStorageStatusProvider(string[] mountedDrives) : IStora
 internal sealed class FakeSystemActivityProvider(SystemActivitySnapshot snapshot) : ISystemActivityProvider
 {
     public SystemActivitySnapshot GetCurrent() => snapshot;
+}
+
+internal sealed class FakeDeviceStatusProvider(string[] usbDevices, string[] bluetoothDevices, string[] audioDevices) : IDeviceStatusProvider
+{
+    public bool HasUsbDevice(string? nameOrId)
+    {
+        return Contains(usbDevices, nameOrId);
+    }
+
+    public bool HasBluetoothDevice(string? nameOrId)
+    {
+        return Contains(bluetoothDevices, nameOrId);
+    }
+
+    public bool HasAudioDevice(string? nameOrId)
+    {
+        return Contains(audioDevices, nameOrId);
+    }
+
+    private static bool Contains(string[] values, string? value)
+    {
+        return string.IsNullOrWhiteSpace(value)
+            ? values.Length > 0
+            : values.Any(item => item.Contains(value, StringComparison.OrdinalIgnoreCase));
+    }
 }

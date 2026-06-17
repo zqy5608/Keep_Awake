@@ -60,7 +60,10 @@ internal sealed partial class MainForm
             new("磁盘已挂载", TriggerConditionKind.DriveMounted, true, false, "盘符，如 D:", string.Empty),
             new("CPU 高于阈值", TriggerConditionKind.CpuUsageAboveThreshold, false, true, string.Empty, "%"),
             new("磁盘读写高于阈值", TriggerConditionKind.DiskThroughputAboveThreshold, false, true, string.Empty, " MB/s"),
-            new("网络吞吐高于阈值", TriggerConditionKind.NetworkThroughputAboveThreshold, false, true, string.Empty, " MB/s")
+            new("网络吞吐高于阈值", TriggerConditionKind.NetworkThroughputAboveThreshold, false, true, string.Empty, " MB/s"),
+            new("USB 设备已连接", TriggerConditionKind.UsbDeviceConnected, true, false, "可留空，或填设备名/ID", string.Empty),
+            new("Bluetooth 设备已连接", TriggerConditionKind.BluetoothDeviceConnected, true, false, "可留空，或填设备名/ID", string.Empty),
+            new("音频设备可用", TriggerConditionKind.AudioDeviceAvailable, true, false, "可留空，或填设备名/ID", string.Empty)
         ];
 
         public static TriggerConditionChoice FromKind(TriggerConditionKind kind)
