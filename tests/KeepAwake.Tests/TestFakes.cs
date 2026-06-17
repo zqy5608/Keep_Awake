@@ -68,7 +68,12 @@ internal sealed class FakeForegroundProcessProvider(string? foregroundProcess) :
     }
 }
 
-internal sealed class FakeNetworkStatusProvider(string[] localIps, string[] dnsServers, string[] onlineInterfaces) : INetworkStatusProvider
+internal sealed class FakeNetworkStatusProvider(
+    string[] localIps,
+    string[] dnsServers,
+    string[] onlineInterfaces,
+    string[] wifiSsids,
+    string[] vpnConnections) : INetworkStatusProvider
 {
     public bool HasLocalIpAddress(string? address)
     {
@@ -85,10 +90,28 @@ internal sealed class FakeNetworkStatusProvider(string[] localIps, string[] dnsS
         return Contains(onlineInterfaces, nameOrDescription);
     }
 
+    public bool HasWifiSsid(string? ssid)
+    {
+        return Contains(wifiSsids, ssid);
+    }
+
+    public bool IsVpnConnected(string? nameOrDescription)
+    {
+        return string.IsNullOrWhiteSpace(nameOrDescription)
+            ? vpnConnections.Length > 0
+            : ContainsFragment(vpnConnections, nameOrDescription);
+    }
+
     private static bool Contains(string[] values, string? value)
     {
         return !string.IsNullOrWhiteSpace(value)
             && values.Contains(value, StringComparer.OrdinalIgnoreCase);
+    }
+
+    private static bool ContainsFragment(string[] values, string? value)
+    {
+        return !string.IsNullOrWhiteSpace(value)
+            && values.Any(item => item.Contains(value, StringComparison.OrdinalIgnoreCase));
     }
 }
 

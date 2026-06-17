@@ -57,6 +57,8 @@ internal sealed class TriggerEvaluator(
             TriggerConditionKind.LocalIpAddressPresent => networkStatusProvider.HasLocalIpAddress(condition.TextValue),
             TriggerConditionKind.DnsServerPresent => networkStatusProvider.HasDnsServer(condition.TextValue),
             TriggerConditionKind.NetworkInterfaceOnline => networkStatusProvider.IsInterfaceOnline(condition.TextValue),
+            TriggerConditionKind.WifiSsidConnected => networkStatusProvider.HasWifiSsid(condition.TextValue),
+            TriggerConditionKind.VpnConnected => networkStatusProvider.IsVpnConnected(condition.TextValue),
             TriggerConditionKind.ExternalDisplayConnected => displayStatusProvider.HasExternalDisplay(),
             TriggerConditionKind.DriveMounted => storageStatusProvider.IsDriveMounted(condition.TextValue),
             TriggerConditionKind.FileExists => fileStatusProvider.Exists(condition.TextValue),

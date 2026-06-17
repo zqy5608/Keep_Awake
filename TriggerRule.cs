@@ -36,7 +36,9 @@ internal enum TriggerConditionKind
     FileMissing = 25,
     FileChangedRecently = 26,
     BatteryCharging = 27,
-    EnergySaverEnabled = 28
+    EnergySaverEnabled = 28,
+    WifiSsidConnected = 29,
+    VpnConnected = 30
 }
 
 internal sealed class TriggerRule

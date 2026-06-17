@@ -61,6 +61,8 @@ internal sealed partial class MainForm
             new(T("拥有本机 IP", "Local IP present"), TriggerConditionKind.LocalIpAddressPresent, true, false, T("IP，如 192.168.1.10", "IP, such as 192.168.1.10"), string.Empty),
             new(T("使用 DNS", "DNS server present"), TriggerConditionKind.DnsServerPresent, true, false, T("DNS IP，如 1.1.1.1", "DNS IP, such as 1.1.1.1"), string.Empty),
             new(T("网络接口在线", "Network interface online"), TriggerConditionKind.NetworkInterfaceOnline, true, false, T("接口名，如 Wi-Fi", "Interface name, such as Wi-Fi"), string.Empty),
+            new(T("连接 Wi-Fi", "Connected Wi-Fi SSID"), TriggerConditionKind.WifiSsidConnected, true, false, T("Wi-Fi 名称", "Wi-Fi SSID"), string.Empty),
+            new(T("VPN 已连接", "VPN connected"), TriggerConditionKind.VpnConnected, true, false, T("可留空，或填 VPN 名称", "Blank for any, or enter VPN name"), string.Empty),
             new(T("外接显示器已连接", "External display connected"), TriggerConditionKind.ExternalDisplayConnected, false, false, string.Empty, string.Empty),
             new(T("磁盘已挂载", "Drive mounted"), TriggerConditionKind.DriveMounted, true, false, T("盘符，如 D:", "Drive letter, such as D:"), string.Empty),
             new(T("文件存在", "File exists"), TriggerConditionKind.FileExists, true, false, T("完整文件路径", "Full file path"), string.Empty),

@@ -27,6 +27,7 @@ internal static class TestCatalog
         new("trigger advanced process conditions match", TriggerTests.TriggerAdvancedProcessConditionsMatch),
         new("trigger selector returns first matching rule", TriggerTests.TriggerSelectorReturnsFirstMatchingRule),
         new("trigger network and storage conditions match", TriggerTests.TriggerNetworkAndStorageConditionsMatch),
+        new("trigger Wi-Fi and VPN conditions match", NetworkTriggerTests.TriggerWifiAndVpnConditionsMatch),
         new("trigger file conditions match", TriggerTests.TriggerFileConditionsMatch),
         new("trigger power state conditions match", PowerTriggerTests.TriggerPowerStateConditionsMatch),
         new("trigger external display condition matches", TriggerTests.TriggerExternalDisplayConditionMatches),
