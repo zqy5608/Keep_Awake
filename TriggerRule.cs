@@ -57,12 +57,24 @@ internal sealed class TriggerRule
 
     public bool KeepDisplayOn { get; set; } = true;
 
+    public int HitCount { get; set; }
+
+    public void RecordHit()
+    {
+        if (HitCount < int.MaxValue)
+        {
+            HitCount++;
+        }
+    }
+
     public void Normalize()
     {
         if (string.IsNullOrWhiteSpace(Name))
         {
             Name = "Trigger v1";
         }
+
+        HitCount = Math.Max(0, HitCount);
 
         if (Conditions.Count == 0)
         {

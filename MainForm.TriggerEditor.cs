@@ -123,6 +123,7 @@ internal sealed partial class MainForm
         _triggerNameTextBox.Text = rule?.Name ?? string.Empty;
         _triggerRuleEnabledCheckBox.Checked = rule?.IsEnabled == true;
         _triggerMatchModeComboBox.SelectedItem = TriggerMatchModeChoice.FromMode(rule?.MatchMode ?? TriggerMatchMode.All);
+        UpdateTriggerHitCountLabel(rule);
         _updatingTriggerEditor = false;
         RefreshTriggerConditionList(0);
     }

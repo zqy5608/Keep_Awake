@@ -45,8 +45,12 @@ internal sealed partial class MainForm
         buttons.Controls.Add(NewSmallButton(T("新增", "Add"), (_, _) => AddTriggerRule()));
         buttons.Controls.Add(NewSmallButton(T("删除", "Remove"), (_, _) => RemoveSelectedTriggerRule()));
 
+        _triggerHitCountLabel.AutoSize = true;
+        _triggerHitCountLabel.Margin = new Padding(0, 4, 0, 0);
+
         panel.Controls.Add(_triggerRulesListBox);
         panel.Controls.Add(buttons);
+        panel.Controls.Add(_triggerHitCountLabel);
         return panel;
     }
 
@@ -157,7 +161,25 @@ internal sealed partial class MainForm
             return;
         }
 
+        activeRule.RecordHit();
+        _triggerRulesListBox.Refresh();
+        UpdateTriggerHitCountLabel(activeRule);
+        PersistTriggerStats();
         StartSession(CreateTriggerSession(activeRule));
+    }
+
+    private void UpdateTriggerHitCountLabel(TriggerRule? rule)
+    {
+        _triggerHitCountLabel.Text = rule is null
+            ? T("命中 0 次", "Hits: 0")
+            : T($"命中 {rule.HitCount} 次", $"Hits: {rule.HitCount}");
+    }
+
+    private void PersistTriggerStats()
+    {
+        _settings.TriggersEnabled = _triggersEnabledCheckBox.Checked;
+        _settings.Triggers = [.. _triggerRules];
+        _settingsStore.Save(_settings);
     }
 
     private AwakeSession CreateTriggerSession(TriggerRule rule)

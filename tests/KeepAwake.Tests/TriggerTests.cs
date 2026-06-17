@@ -90,6 +90,16 @@ internal static class TriggerTests
         True(ReferenceEquals(second, selected), "selector should return the first matching rule");
     }
 
+    public static void TriggerRuleRecordsHitCount()
+    {
+        var rule = new TriggerRule { HitCount = -2 };
+
+        rule.Normalize();
+        rule.RecordHit();
+
+        True(rule.HitCount == 1, "hit count should normalize and increment once");
+    }
+
     public static void TriggerNetworkAndStorageConditionsMatch()
     {
         var evaluator = NewTriggerEvaluator(

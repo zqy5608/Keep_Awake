@@ -4,7 +4,12 @@ internal sealed partial class MainForm
 {
     private sealed record TriggerRuleListItem(TriggerRule Rule)
     {
-        public override string ToString() => $"{(Rule.IsEnabled ? T("启用", "On") : T("停用", "Off"))} - {Rule.Name}";
+        public override string ToString()
+        {
+            var state = Rule.IsEnabled ? T("启用", "On") : T("停用", "Off");
+            var hits = T($"命中 {Rule.HitCount}", $"Hits {Rule.HitCount}");
+            return $"{state} - {Rule.Name} ({hits})";
+        }
     }
 
     private sealed record TriggerConditionListItem(TriggerCondition Condition)

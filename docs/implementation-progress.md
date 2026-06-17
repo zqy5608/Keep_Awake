@@ -44,6 +44,7 @@ This file tracks each implementation round from the feature plan. A round is onl
 | 30 | Wi-Fi SSID and VPN Trigger conditions | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; network Trigger test verifies Wi-Fi SSID and VPN matching | `feat: add Wi-Fi and VPN triggers` |
 | 31 | Idle and time-window Trigger conditions | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; time-window tests verify regular and cross-midnight windows | `feat: add idle and time triggers` |
 | 32 | PowerShell module wrapper | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; `Import-Module .\powershell\KeepAwake\KeepAwake.psm1` exposes four wrapper commands | `feat: add PowerShell module` |
+| 33 | Trigger hit count statistics | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; hit-count test verifies normalization and incrementing | `feat: add trigger hit counts` |
 
 ## Notes
 
