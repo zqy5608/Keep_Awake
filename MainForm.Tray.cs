@@ -42,9 +42,13 @@ internal sealed partial class MainForm
             return;
         }
 
-        _notifyIcon.BalloonTipTitle = title;
-        _notifyIcon.BalloonTipText = message;
-        _notifyIcon.ShowBalloonTip(2500);
+        if (!_toastService.TryShow(title, message))
+        {
+            _notifyIcon.BalloonTipTitle = title;
+            _notifyIcon.BalloonTipText = message;
+            _notifyIcon.ShowBalloonTip(2500);
+        }
+
         PlayCustomNotificationSound();
     }
 

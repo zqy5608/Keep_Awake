@@ -18,6 +18,7 @@ var tests = new (string Name, Action Test)[]
     ("language service normalizes codes", LanguageServiceNormalizesCodes),
     ("controller supports English status language", ControllerSupportsEnglishStatusLanguage),
     ("app data path honors override", AppDataPathHonorsOverride),
+    ("toast script escapes XML text", ToastScriptEscapesXmlText),
     ("directory activity detects recent file", DirectoryActivityDetectsRecentFile),
     ("behavior settings normalize ranges", BehaviorSettingsNormalizeRanges),
     ("settings export import round trips", SettingsExportImportRoundTrips),
@@ -323,6 +324,15 @@ static void AppDataPathHonorsOverride()
     {
         Environment.SetEnvironmentVariable(AppDataPath.OverrideEnvironmentVariable, previous);
     }
+}
+
+static void ToastScriptEscapesXmlText()
+{
+    var script = WindowsToastService.BuildScript("A&B", "C<D");
+
+    Assert(script.Contains("ToastNotificationManager", StringComparison.Ordinal), "toast script should use Windows toast APIs");
+    Assert(script.Contains("A&amp;B", StringComparison.Ordinal), "toast title should be XML escaped");
+    Assert(script.Contains("C&lt;D", StringComparison.Ordinal), "toast message should be XML escaped");
 }
 
 static TriggerEvaluator NewTriggerEvaluator(
