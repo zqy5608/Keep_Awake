@@ -175,7 +175,8 @@ internal sealed partial class MainForm
         var choice = _triggerConditionComboBox.SelectedItem as TriggerConditionChoice;
         _triggerProcessTextBox.Enabled = choice?.NeedsTextValue == true;
         _triggerProcessTextBox.PlaceholderText = choice?.PlaceholderText ?? string.Empty;
-        _triggerBatteryThreshold.Enabled = choice?.NeedsBatteryThreshold == true;
+        _triggerBatteryThreshold.Enabled = choice?.NeedsThreshold == true;
+        _triggerThresholdSuffixLabel.Text = choice?.ThresholdSuffix ?? string.Empty;
     }
 
     private TriggerRule? SelectedTriggerRule => (_triggerRulesListBox.SelectedItem as TriggerRuleListItem)?.Rule;

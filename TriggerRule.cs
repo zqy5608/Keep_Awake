@@ -18,7 +18,10 @@ internal enum TriggerConditionKind
     DnsServerPresent,
     NetworkInterfaceOnline,
     ExternalDisplayConnected,
-    DriveMounted
+    DriveMounted,
+    CpuUsageAboveThreshold,
+    DiskThroughputAboveThreshold,
+    NetworkThroughputAboveThreshold
 }
 
 internal sealed class TriggerRule

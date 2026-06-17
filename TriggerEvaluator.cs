@@ -6,7 +6,8 @@ internal sealed class TriggerEvaluator(
     IPowerStatusProvider powerStatusProvider,
     INetworkStatusProvider networkStatusProvider,
     IDisplayStatusProvider displayStatusProvider,
-    IStorageStatusProvider storageStatusProvider)
+    IStorageStatusProvider storageStatusProvider,
+    ISystemActivityProvider systemActivityProvider)
 {
     public static TriggerEvaluator CreateDefault()
     {
@@ -16,7 +17,8 @@ internal sealed class TriggerEvaluator(
             new WindowsPowerStatusProvider(),
             new WindowsNetworkStatusProvider(),
             new WindowsDisplayStatusProvider(),
-            new WindowsStorageStatusProvider());
+            new WindowsStorageStatusProvider(),
+            new WindowsSystemActivityProvider());
     }
 
     public bool IsMatch(TriggerRule rule)
@@ -46,6 +48,9 @@ internal sealed class TriggerEvaluator(
             TriggerConditionKind.NetworkInterfaceOnline => networkStatusProvider.IsInterfaceOnline(condition.TextValue),
             TriggerConditionKind.ExternalDisplayConnected => displayStatusProvider.HasExternalDisplay(),
             TriggerConditionKind.DriveMounted => storageStatusProvider.IsDriveMounted(condition.TextValue),
+            TriggerConditionKind.CpuUsageAboveThreshold => systemActivityProvider.GetCurrent().CpuPercent >= condition.ThresholdPercent,
+            TriggerConditionKind.DiskThroughputAboveThreshold => BytesPerSecondIsAtLeast(systemActivityProvider.GetCurrent().DiskBytesPerSecond, condition),
+            TriggerConditionKind.NetworkThroughputAboveThreshold => BytesPerSecondIsAtLeast(systemActivityProvider.GetCurrent().NetworkBytesPerSecond, condition),
             _ => false
         };
     }
@@ -56,5 +61,11 @@ internal sealed class TriggerEvaluator(
         return status.IsBatteryPresent
             && status.BatteryPercent is { } percent
             && predicate(percent, condition.ThresholdPercent);
+    }
+
+    private static bool BytesPerSecondIsAtLeast(double actualBytesPerSecond, TriggerCondition condition)
+    {
+        var thresholdBytesPerSecond = condition.ThresholdPercent * 1024d * 1024d;
+        return actualBytesPerSecond >= thresholdBytesPerSecond;
     }
 }

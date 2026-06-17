@@ -11,6 +11,7 @@ var tests = new (string Name, Action Test)[]
     ("trigger selector returns first matching rule", TriggerSelectorReturnsFirstMatchingRule),
     ("trigger network and storage conditions match", TriggerNetworkAndStorageConditionsMatch),
     ("trigger external display condition matches", TriggerExternalDisplayConditionMatches),
+    ("trigger system activity conditions match", TriggerSystemActivityConditionsMatch),
     ("directory activity detects recent file", DirectoryActivityDetectsRecentFile),
     ("behavior settings normalize ranges", BehaviorSettingsNormalizeRanges),
     ("settings export import round trips", SettingsExportImportRoundTrips),
@@ -202,6 +203,26 @@ static void TriggerExternalDisplayConditionMatches()
     Assert(evaluator.IsMatch(rule), "external display condition should match when display provider reports one");
 }
 
+static void TriggerSystemActivityConditionsMatch()
+{
+    var evaluator = NewTriggerEvaluator(activity: new SystemActivitySnapshot(
+        CpuPercent: 75,
+        DiskBytesPerSecond: 20 * 1024 * 1024,
+        NetworkBytesPerSecond: 8 * 1024 * 1024));
+    var rule = new TriggerRule
+    {
+        MatchMode = TriggerMatchMode.All,
+        Conditions =
+        [
+            new TriggerCondition { Kind = TriggerConditionKind.CpuUsageAboveThreshold, ThresholdPercent = 50 },
+            new TriggerCondition { Kind = TriggerConditionKind.DiskThroughputAboveThreshold, ThresholdPercent = 10 },
+            new TriggerCondition { Kind = TriggerConditionKind.NetworkThroughputAboveThreshold, ThresholdPercent = 5 }
+        ]
+    };
+
+    Assert(evaluator.IsMatch(rule), "system activity conditions should match configured sample");
+}
+
 static TriggerEvaluator NewTriggerEvaluator(
     string[]? processes = null,
     string? foregroundProcess = null,
@@ -210,7 +231,8 @@ static TriggerEvaluator NewTriggerEvaluator(
     string[]? dnsServers = null,
     string[]? onlineInterfaces = null,
     bool externalDisplayConnected = false,
-    string[]? mountedDrives = null)
+    string[]? mountedDrives = null,
+    SystemActivitySnapshot? activity = null)
 {
     return new TriggerEvaluator(
         new FakeProcessStatusProvider(processes ?? []),
@@ -218,7 +240,8 @@ static TriggerEvaluator NewTriggerEvaluator(
         new FakePowerStatusProvider(power ?? new PowerStatusSnapshot(false, true, null)),
         new FakeNetworkStatusProvider(localIps ?? [], dnsServers ?? [], onlineInterfaces ?? []),
         new FakeDisplayStatusProvider(externalDisplayConnected),
-        new FakeStorageStatusProvider(mountedDrives ?? []));
+        new FakeStorageStatusProvider(mountedDrives ?? []),
+        new FakeSystemActivityProvider(activity ?? new SystemActivitySnapshot(0, 0, 0)));
 }
 
 static void DirectoryActivityDetectsRecentFile()
@@ -468,4 +491,9 @@ internal sealed class FakeStorageStatusProvider(string[] mountedDrives) : IStora
 
         return value.Trim().TrimEnd('\\', '/', ':');
     }
+}
+
+internal sealed class FakeSystemActivityProvider(SystemActivitySnapshot snapshot) : ISystemActivityProvider
+{
+    public SystemActivitySnapshot GetCurrent() => snapshot;
 }

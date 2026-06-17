@@ -122,7 +122,9 @@ internal sealed partial class MainForm
         panel.Controls.Add(_triggerConditionComboBox);
         panel.Controls.Add(_triggerProcessTextBox);
         panel.Controls.Add(_triggerBatteryThreshold);
-        panel.Controls.Add(new Label { Text = "%", AutoSize = true, Margin = new Padding(0, 5, 0, 0) });
+        _triggerThresholdSuffixLabel.AutoSize = true;
+        _triggerThresholdSuffixLabel.Margin = new Padding(0, 5, 0, 0);
+        panel.Controls.Add(_triggerThresholdSuffixLabel);
         return panel;
     }
 

@@ -54,6 +54,7 @@ internal sealed partial class MainForm : Form
     private readonly ComboBox _triggerConditionComboBox = new();
     private readonly TextBox _triggerProcessTextBox = new();
     private readonly NumericUpDown _triggerBatteryThreshold = new();
+    private readonly Label _triggerThresholdSuffixLabel = new();
     private readonly CheckBox _driveAliveEnabledCheckBox = new();
     private readonly ComboBox _driveAliveComboBox = new();
     private readonly NumericUpDown _driveAliveInterval = new();
