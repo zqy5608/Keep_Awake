@@ -16,6 +16,12 @@ internal sealed class AppSettings
 
     public List<TriggerRule> Triggers { get; set; } = [new()];
 
+    public bool HotKeyEnabled { get; set; } = true;
+
+    public bool LaunchAtLogin { get; set; }
+
+    public bool NotificationsEnabled { get; set; } = true;
+
     public void Normalize()
     {
         LowBatteryThresholdPercent = Math.Clamp(LowBatteryThresholdPercent, 1, 100);

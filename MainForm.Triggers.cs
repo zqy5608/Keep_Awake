@@ -62,7 +62,7 @@ internal sealed partial class MainForm
         {
             if (current?.Origin == AwakeSessionOrigin.Trigger)
             {
-                _controller.Stop("Trigger 条件不再满足。");
+                StopSession("Trigger 条件不再满足。");
             }
 
             return;

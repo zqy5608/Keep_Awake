@@ -184,9 +184,27 @@ internal sealed partial class MainForm
         _closeToTrayCheckBox.Checked = true;
         _closeToTrayCheckBox.Margin = new Padding(0, 0, 20, 0);
 
+        _hotKeyEnabledCheckBox.Text = "快捷键 Ctrl+Alt+K";
+        _hotKeyEnabledCheckBox.AutoSize = true;
+        _hotKeyEnabledCheckBox.Checked = true;
+        _hotKeyEnabledCheckBox.Margin = new Padding(0, 0, 20, 0);
+        _hotKeyEnabledCheckBox.CheckedChanged += (_, _) => ApplyHotKeyRegistration();
+
+        _launchAtLoginCheckBox.Text = "开机启动";
+        _launchAtLoginCheckBox.AutoSize = true;
+        _launchAtLoginCheckBox.Margin = new Padding(0, 0, 20, 0);
+
+        _notificationsEnabledCheckBox.Text = "通知";
+        _notificationsEnabledCheckBox.AutoSize = true;
+        _notificationsEnabledCheckBox.Checked = true;
+        _notificationsEnabledCheckBox.Margin = new Padding(0, 0, 20, 0);
+
         panel.Controls.Add(_preventSleepCheckBox);
         panel.Controls.Add(_keepDisplayCheckBox);
         panel.Controls.Add(_closeToTrayCheckBox);
+        panel.Controls.Add(_hotKeyEnabledCheckBox);
+        panel.Controls.Add(_launchAtLoginCheckBox);
+        panel.Controls.Add(_notificationsEnabledCheckBox);
         panel.Controls.Add(BuildLowBatteryControls());
 
         return panel;
@@ -234,11 +252,7 @@ internal sealed partial class MainForm
         _stopButton.Text = "停止";
         _stopButton.Width = 110;
         _stopButton.Enabled = false;
-        _stopButton.Click += (_, _) =>
-        {
-            _controller.Stop();
-            UpdateStatus();
-        };
+        _stopButton.Click += (_, _) => StopSession();
 
         var trayButton = new Button
         {

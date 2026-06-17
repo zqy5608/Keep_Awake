@@ -72,6 +72,8 @@ static void CorruptSettingsFallBackToDefaults()
     Assert(settings.CloseToTray, "close to tray default should be true");
     Assert(settings.LowBatteryProtectionEnabled, "low battery default should be true");
     Assert(settings.LowBatteryThresholdPercent == 20, "low battery threshold default should be 20");
+    Assert(settings.HotKeyEnabled, "hotkey default should be true");
+    Assert(settings.NotificationsEnabled, "notifications default should be true");
 }
 
 static void TriggerProcessConditionMatches()

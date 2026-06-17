@@ -15,8 +15,7 @@ internal sealed partial class MainForm
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("停止保持唤醒", null, (_, _) =>
         {
-            _controller.Stop();
-            UpdateStatus();
+            StopSession();
         });
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("退出", null, (_, _) =>
@@ -34,6 +33,18 @@ internal sealed partial class MainForm
         };
         notifyIcon.DoubleClick += (_, _) => RestoreFromTray();
         return notifyIcon;
+    }
+
+    private void ShowNotification(string title, string message)
+    {
+        if (!_notificationsEnabledCheckBox.Checked)
+        {
+            return;
+        }
+
+        _notifyIcon.BalloonTipTitle = title;
+        _notifyIcon.BalloonTipText = message;
+        _notifyIcon.ShowBalloonTip(2500);
     }
 
     private void HideToTray()

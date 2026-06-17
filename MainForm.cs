@@ -21,6 +21,9 @@ internal sealed partial class MainForm : Form
     private readonly CheckBox _closeToTrayCheckBox = new();
     private readonly CheckBox _lowBatteryProtectionCheckBox = new();
     private readonly NumericUpDown _lowBatteryThreshold = new();
+    private readonly CheckBox _hotKeyEnabledCheckBox = new();
+    private readonly CheckBox _launchAtLoginCheckBox = new();
+    private readonly CheckBox _notificationsEnabledCheckBox = new();
     private readonly CheckBox _triggersEnabledCheckBox = new();
     private readonly ComboBox _triggerConditionComboBox = new();
     private readonly TextBox _triggerProcessTextBox = new();
@@ -32,6 +35,7 @@ internal sealed partial class MainForm : Form
     private readonly Button _stopButton = new();
     private AppSettings _settings;
     private bool _allowExit;
+    private bool _hotKeyRegistered;
 
     public MainForm()
     {
@@ -45,6 +49,7 @@ internal sealed partial class MainForm : Form
         _notifyIcon = CreateNotifyIcon();
         BuildLayout();
         ApplySettingsToControls();
+        ApplyHotKeyRegistration();
         RefreshProcessList();
         UpdateStatus();
 
@@ -87,10 +92,21 @@ internal sealed partial class MainForm : Form
         }
 
         _statusTimer.Stop();
+        ReleaseHotKey();
         SaveSettingsFromControls();
         _notifyIcon.Visible = false;
         _controller.Dispose();
         base.OnFormClosing(e);
     }
 
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == NativeHotKeyApi.WmHotKey && m.WParam.ToInt32() == NativeHotKeyApi.DefaultHotKeyId)
+        {
+            ToggleDefaultSession();
+            return;
+        }
+
+        base.WndProc(ref m);
+    }
 }

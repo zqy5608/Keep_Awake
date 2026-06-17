@@ -25,6 +25,7 @@ internal sealed partial class MainForm
 
         _controller.Start(session);
         UpdateStatus();
+        ShowNotification("Keep Awake", $"{session.Title} 已开始。");
     }
 
     private void StartIndefiniteSession()
@@ -102,6 +103,9 @@ internal sealed partial class MainForm
         _keepDisplayCheckBox.Checked = _settings.KeepDisplayOn;
         _closeToTrayCheckBox.Checked = _settings.CloseToTray;
         _lowBatteryProtectionCheckBox.Checked = _settings.LowBatteryProtectionEnabled;
+        _hotKeyEnabledCheckBox.Checked = _settings.HotKeyEnabled;
+        _launchAtLoginCheckBox.Checked = _settings.LaunchAtLogin;
+        _notificationsEnabledCheckBox.Checked = _settings.NotificationsEnabled;
         _lowBatteryThreshold.Value = Math.Clamp(
             _settings.LowBatteryThresholdPercent,
             (int)_lowBatteryThreshold.Minimum,
@@ -116,8 +120,12 @@ internal sealed partial class MainForm
         _settings.CloseToTray = _closeToTrayCheckBox.Checked;
         _settings.LowBatteryProtectionEnabled = _lowBatteryProtectionCheckBox.Checked;
         _settings.LowBatteryThresholdPercent = (int)_lowBatteryThreshold.Value;
+        _settings.HotKeyEnabled = _hotKeyEnabledCheckBox.Checked;
+        _settings.LaunchAtLogin = _launchAtLoginCheckBox.Checked;
+        _settings.NotificationsEnabled = _notificationsEnabledCheckBox.Checked;
         SaveTriggerSettingsFromControls();
         _settingsStore.Save(_settings);
+        StartupManager.SetEnabled(_settings.LaunchAtLogin);
     }
 
     private void ApplyTriggerSettingsToControls()
@@ -189,6 +197,18 @@ internal sealed partial class MainForm
         _startButton.Enabled = true;
         _stopButton.Enabled = _controller.CurrentSession is not null;
         _notifyIcon.Text = _controller.IsKeepingAwake ? "Keep Awake - 正在保持唤醒" : "Keep Awake";
+    }
+
+    private void StopSession(string details = "已手动停止。")
+    {
+        var title = _controller.CurrentSession?.Title;
+        _controller.Stop(details);
+        UpdateStatus();
+
+        if (title is not null)
+        {
+            ShowNotification("Keep Awake", $"{title} 已停止。");
+        }
     }
 
     private sealed record ProcessChoice(string ProcessName, string DisplayName)
