@@ -6,9 +6,9 @@ internal sealed partial class MainForm
 {
     private void BuildCustomizationControls(FlowLayoutPanel panel)
     {
-        panel.Controls.Add(NewAdvancedLabel("图标"));
+        panel.Controls.Add(NewAdvancedLabel(T("图标", "Icon")));
         _customTrayIconPathTextBox.Width = 170;
-        _customTrayIconPathTextBox.PlaceholderText = "选择 .ico";
+        _customTrayIconPathTextBox.PlaceholderText = T("选择 .ico", "Choose .ico");
         panel.Controls.Add(_customTrayIconPathTextBox);
         panel.Controls.Add(NewBrowseButton(() => BrowseCustomizationFile(
             _customTrayIconPathTextBox,
@@ -20,9 +20,9 @@ internal sealed partial class MainForm
             ApplyCustomTrayIcon();
         }));
 
-        panel.Controls.Add(NewAdvancedLabel("声音"));
+        panel.Controls.Add(NewAdvancedLabel(T("声音", "Sound")));
         _customNotificationSoundPathTextBox.Width = 170;
-        _customNotificationSoundPathTextBox.PlaceholderText = "选择 .wav";
+        _customNotificationSoundPathTextBox.PlaceholderText = T("选择 .wav", "Choose .wav");
         panel.Controls.Add(_customNotificationSoundPathTextBox);
         panel.Controls.Add(NewBrowseButton(() => BrowseCustomizationFile(
             _customNotificationSoundPathTextBox,
@@ -102,7 +102,7 @@ internal sealed partial class MainForm
 
     private static Button NewClearButton(Action click)
     {
-        var button = new Button { Text = "清除", AutoSize = true };
+        var button = new Button { Text = T("清除", "Clear"), AutoSize = true };
         button.Click += (_, _) => click();
         return button;
     }

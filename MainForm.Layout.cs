@@ -29,7 +29,7 @@ internal sealed partial class MainForm
         };
         var subtitle = new Label
         {
-            Text = "Windows 保持唤醒工具：手动、定时、按进程自动保持唤醒。",
+            Text = T("Windows 保持唤醒工具：手动、定时、按进程自动保持唤醒。", "Windows keep-awake utility for manual, timed, and process-based sessions."),
             AutoSize = true,
             ForeColor = SystemColors.GrayText,
             Margin = new Padding(1, 0, 0, 14)
@@ -92,7 +92,7 @@ internal sealed partial class MainForm
     {
         var group = new GroupBox
         {
-            Text = "会话模式",
+            Text = T("会话模式", "Session mode"),
             Dock = DockStyle.Fill,
             Padding = new Padding(14)
         };
@@ -108,31 +108,31 @@ internal sealed partial class MainForm
         grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         group.Controls.Add(grid);
 
-        _indefiniteRadio.Text = "无限期";
+        _indefiniteRadio.Text = T("无限期", "Indefinite");
         _indefiniteRadio.AutoSize = true;
         _indefiniteRadio.Checked = true;
 
-        _durationRadio.Text = "持续时间";
+        _durationRadio.Text = T("持续时间", "Duration");
         _durationRadio.AutoSize = true;
         _durationMinutes.Minimum = 1;
         _durationMinutes.Maximum = 7 * 24 * 60;
         _durationMinutes.Value = 30;
         _durationMinutes.Width = 90;
 
-        _untilTimeRadio.Text = "直到时间";
+        _untilTimeRadio.Text = T("直到时间", "Until time");
         _untilTimeRadio.AutoSize = true;
         _untilTimePicker.Format = DateTimePickerFormat.Time;
         _untilTimePicker.ShowUpDown = true;
         _untilTimePicker.Width = 110;
 
-        _processRadio.Text = "当进程运行时";
+        _processRadio.Text = T("当进程运行时", "While process runs");
         _processRadio.AutoSize = true;
         _processComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
         _processComboBox.Width = 320;
 
         var refreshButton = new Button
         {
-            Text = "刷新",
+            Text = T("刷新", "Refresh"),
             AutoSize = true
         };
         refreshButton.Click += (_, _) => RefreshProcessList();
@@ -141,7 +141,7 @@ internal sealed partial class MainForm
         grid.SetColumnSpan(_indefiniteRadio, 3);
         grid.Controls.Add(_durationRadio, 0, 1);
         grid.Controls.Add(_durationMinutes, 1, 1);
-        grid.Controls.Add(new Label { Text = "分钟", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(4, 6, 0, 0) }, 2, 1);
+        grid.Controls.Add(new Label { Text = T("分钟", "min"), AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(4, 6, 0, 0) }, 2, 1);
         grid.Controls.Add(_untilTimeRadio, 0, 2);
         grid.Controls.Add(_untilTimePicker, 1, 2);
         grid.Controls.Add(_processRadio, 0, 3);

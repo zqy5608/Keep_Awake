@@ -19,7 +19,7 @@ internal sealed partial class MainForm
         if (!_hotKeyRegistered)
         {
             _hotKeyEnabledCheckBox.Checked = false;
-            ShowNotification("Keep Awake", "快捷键 Ctrl+Alt+K 注册失败，可能已被占用。");
+            ShowNotification("Keep Awake", T("快捷键 Ctrl+Alt+K 注册失败，可能已被占用。", "Hotkey Ctrl+Alt+K failed to register; it may already be in use."));
         }
     }
 
@@ -38,7 +38,7 @@ internal sealed partial class MainForm
     {
         if (_controller.CurrentSession is not null)
         {
-            StopSession("已通过快捷键停止。");
+            StopSession(T("已通过快捷键停止。", "Stopped by hotkey."));
             return;
         }
 

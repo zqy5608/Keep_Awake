@@ -10,7 +10,7 @@ Windows desktop app inspired by Amphetamine for macOS. It keeps Windows awake by
 - Keep the system awake while a selected process name is running.
 - Optional display wake lock, so the screen can stay on as well.
 - Tray icon with quick open, start, stop, and exit actions.
-- Low-battery protection, battery-power auto-stop, screen saver control, idle lock, optional mouse movement, saved preferences, custom tray icon and notification sound, startup-to-tray, manual session restore, independent Trigger startup, system theme following, 12/24-hour status text, settings import/export, session history, a multi-rule Trigger panel with process, power, network, display, storage, CPU/GPU activity, and device conditions, hotkey toggle, launch-at-login, Drive Alive, directory activity monitoring, and a debug view.
+- Low-battery protection, battery-power auto-stop, screen saver control, idle lock, optional mouse movement, saved preferences, Chinese/English language selection, custom tray icon and notification sound, startup-to-tray, manual session restore, independent Trigger startup, system theme following, 12/24-hour status text, settings import/export, session history, a multi-rule Trigger panel with process, power, network, display, storage, CPU/GPU activity, and device conditions, hotkey toggle, launch-at-login, Drive Alive, directory activity monitoring, and a debug view.
 - Local named-pipe control plus a scriptable CLI for status, start, stop, and toggle commands.
 
 ## Product Plan

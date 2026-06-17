@@ -33,6 +33,7 @@ internal sealed partial class MainForm : Form
     private readonly CheckBox _startTriggersOnStartupCheckBox = new();
     private readonly CheckBox _use24HourTimeCheckBox = new();
     private readonly CheckBox _followSystemThemeCheckBox = new();
+    private readonly ComboBox _languageComboBox = new();
     private readonly CheckBox _lowBatteryProtectionCheckBox = new();
     private readonly NumericUpDown _lowBatteryThreshold = new();
     private readonly CheckBox _hotKeyEnabledCheckBox = new();
@@ -78,6 +79,8 @@ internal sealed partial class MainForm : Form
     public MainForm()
     {
         _settings = _settingsStore.Load();
+        LanguageService.CurrentCode = _settings.LanguageCode;
+        _controller.Stop(LanguageService.Text("选择一种会话模式后即可开始。", "Choose a session mode to start."));
         Text = "Keep Awake";
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(820, 720);
@@ -112,9 +115,9 @@ internal sealed partial class MainForm : Form
             }
             catch (Exception ex)
             {
-                _controller.Stop("唤醒状态已释放。");
+                _controller.Stop(T("唤醒状态已释放。", "Wake state released."));
                 UpdateStatus();
-                MessageBox.Show(this, ex.Message, "保持唤醒失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, ex.Message, T("保持唤醒失败", "Keep-awake failed"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         };
         _statusTimer.Start();

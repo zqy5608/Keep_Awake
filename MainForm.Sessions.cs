@@ -12,7 +12,7 @@ internal sealed partial class MainForm
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "无法开始会话", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, ex.Message, T("无法开始会话", "Cannot start session"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
@@ -26,7 +26,7 @@ internal sealed partial class MainForm
         _controller.Start(session);
         _activityLog.Add($"{session.Title} started");
         UpdateStatus();
-        ShowNotification("Keep Awake", $"{session.Title} 已开始。");
+        ShowNotification("Keep Awake", T($"{session.Title} 已开始。", $"{session.Title} started."));
     }
 
     private void StartIndefiniteSession()
@@ -46,7 +46,7 @@ internal sealed partial class MainForm
     {
         if (!_preventSleepCheckBox.Checked && !_keepDisplayCheckBox.Checked)
         {
-            MessageBox.Show(this, "至少需要选择一个保持唤醒选项。", "无法开始会话", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, T("至少需要选择一个保持唤醒选项。", "Select at least one keep-awake option."), T("无法开始会话", "Cannot start session"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             return null;
         }
 
@@ -74,7 +74,7 @@ internal sealed partial class MainForm
         {
             if (_processComboBox.SelectedItem is not ProcessChoice process)
             {
-                MessageBox.Show(this, "请先选择一个正在运行的进程。", "无法开始会话", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, T("请先选择一个正在运行的进程。", "Choose a running process first."), T("无法开始会话", "Cannot start session"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return null;
             }
 
@@ -141,10 +141,10 @@ internal sealed partial class MainForm
 
         _startButton.Enabled = true;
         _stopButton.Enabled = _controller.CurrentSession is not null;
-        _notifyIcon.Text = _controller.IsKeepingAwake ? "Keep Awake - 正在保持唤醒" : "Keep Awake";
+        _notifyIcon.Text = _controller.IsKeepingAwake ? T("Keep Awake - 正在保持唤醒", "Keep Awake - active") : "Keep Awake";
     }
 
-    private void StopSession(string details = "已手动停止。")
+    private void StopSession(string? details = null)
     {
         var session = _controller.CurrentSession;
         var title = session?.Title;
@@ -153,9 +153,9 @@ internal sealed partial class MainForm
 
         if (session is not null)
         {
-            _historyTracker.Record(session, DateTimeOffset.Now, details);
+            _historyTracker.Record(session, DateTimeOffset.Now, details ?? T("已手动停止。", "Stopped manually."));
             _activityLog.Add($"{title} stopped");
-            ShowNotification("Keep Awake", $"{title} 已停止。");
+            ShowNotification("Keep Awake", T($"{title} 已停止。", $"{title} stopped."));
         }
     }
 
@@ -168,7 +168,7 @@ internal sealed partial class MainForm
 
         _historyTracker.Record(sessionBeforeTick, DateTimeOffset.Now, _controller.StatusDetails);
         _activityLog.Add($"{sessionBeforeTick.Title} ended automatically");
-        ShowNotification("Keep Awake", $"{sessionBeforeTick.Title} 已结束。");
+        ShowNotification("Keep Awake", T($"{sessionBeforeTick.Title} 已结束。", $"{sessionBeforeTick.Title} ended."));
     }
 
     private sealed record ProcessChoice(string ProcessName, string DisplayName)

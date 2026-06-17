@@ -18,6 +18,8 @@ internal sealed class AppSettings
 
     public bool FollowSystemTheme { get; set; } = true;
 
+    public string LanguageCode { get; set; } = LanguageService.Chinese;
+
     public bool LowBatteryProtectionEnabled { get; set; } = true;
 
     public int LowBatteryThresholdPercent { get; set; } = 20;
@@ -69,6 +71,7 @@ internal sealed class AppSettings
         MouseJiggleSeconds = Math.Clamp(MouseJiggleSeconds, 15, 3600);
         DriveAliveIntervalSeconds = Math.Clamp(DriveAliveIntervalSeconds, 15, 3600);
         DirectoryActivityQuietSeconds = Math.Clamp(DirectoryActivityQuietSeconds, 5, 3600);
+        LanguageCode = LanguageService.Normalize(LanguageCode);
         CustomTrayIconPath = NormalizePath(CustomTrayIconPath);
         CustomNotificationSoundPath = NormalizePath(CustomNotificationSoundPath);
         if (Triggers.Count == 0)

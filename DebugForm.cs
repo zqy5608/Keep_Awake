@@ -14,7 +14,7 @@ internal sealed class DebugForm : Form
 
         var refreshButton = new Button
         {
-            Text = "刷新",
+            Text = LanguageService.Text("刷新", "Refresh"),
             Dock = DockStyle.Top,
             Height = 34
         };

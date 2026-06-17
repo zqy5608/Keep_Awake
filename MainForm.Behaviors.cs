@@ -33,7 +33,7 @@ internal sealed partial class MainForm
         var power = _powerStatusProvider.GetCurrent();
         if (power.IsBatteryPresent && !power.IsAcConnected)
         {
-            StopSession("已切换到电池供电。");
+            StopSession(T("已切换到电池供电。", "Switched to battery power."));
         }
     }
 

@@ -23,9 +23,9 @@ internal sealed class AwakeController : IDisposable
 
     public bool IsKeepingAwake { get; private set; }
 
-    public string StatusTitle { get; private set; } = "未激活";
+    public string StatusTitle { get; private set; } = LanguageService.Text("未激活", "Inactive");
 
-    public string StatusDetails { get; private set; } = "选择一种会话模式后即可开始。";
+    public string StatusDetails { get; private set; } = LanguageService.Text("选择一种会话模式后即可开始。", "Choose a session mode to start.");
 
     public bool Use24HourTime { get; set; } = true;
 
@@ -35,12 +35,12 @@ internal sealed class AwakeController : IDisposable
         Tick(DateTimeOffset.Now);
     }
 
-    public void Stop(string details = "已手动停止。")
+    public void Stop(string? details = null)
     {
         CurrentSession = null;
         ReleaseIfNeeded();
-        StatusTitle = "未激活";
-        StatusDetails = details;
+        StatusTitle = LanguageService.Text("未激活", "Inactive");
+        StatusDetails = details ?? LanguageService.Text("已手动停止。", "Stopped manually.");
     }
 
     public void Tick(DateTimeOffset now)
@@ -53,13 +53,15 @@ internal sealed class AwakeController : IDisposable
 
         if (CurrentSession.EndsAt is { } endsAt && now >= endsAt)
         {
-            Stop("定时会话已结束。");
+            Stop(LanguageService.Text("定时会话已结束。", "Timed session ended."));
             return;
         }
 
         if (ShouldStopForLowBattery(CurrentSession))
         {
-            Stop($"低电量保护已停止会话：电量低于 {CurrentSession.LowBatteryThresholdPercent}%。");
+            Stop(LanguageService.Text(
+                $"低电量保护已停止会话：电量低于 {CurrentSession.LowBatteryThresholdPercent}%。",
+                $"Low-battery protection stopped the session below {CurrentSession.LowBatteryThresholdPercent}%."));
             return;
         }
 
@@ -69,14 +71,16 @@ internal sealed class AwakeController : IDisposable
         if (shouldStayAwake)
         {
             ApplyAwakeState(CurrentSession);
-            StatusTitle = "正在保持唤醒";
+            StatusTitle = LanguageService.Text("正在保持唤醒", "Keeping awake");
             StatusDetails = BuildActiveDetails(now, CurrentSession);
         }
         else
         {
             ReleaseIfNeeded();
-            StatusTitle = "等待进程启动";
-            StatusDetails = $"正在监控 {CurrentSession.ProcessName}，进程运行后会自动保持唤醒。";
+            StatusTitle = LanguageService.Text("等待进程启动", "Waiting for process");
+            StatusDetails = LanguageService.Text(
+                $"正在监控 {CurrentSession.ProcessName}，进程运行后会自动保持唤醒。",
+                $"Monitoring {CurrentSession.ProcessName}; keep-awake starts when it runs.");
         }
     }
 
@@ -105,7 +109,7 @@ internal sealed class AwakeController : IDisposable
     private string BuildActiveDetails(DateTimeOffset now, AwakeSession session)
     {
         var started = FormatClockTime(session.StartedAt);
-        var prefix = $"开始 {started}，模式：{session.Title}";
+        var prefix = LanguageService.Text($"开始 {started}，模式：{session.Title}", $"Started {started}, mode: {session.Title}");
 
         if (session.EndsAt is { } endsAt)
         {
@@ -115,15 +119,17 @@ internal sealed class AwakeController : IDisposable
                 remaining = TimeSpan.Zero;
             }
 
-            return $"{prefix}，剩余 {FormatDuration(remaining)}。";
+            return LanguageService.Text($"{prefix}，剩余 {FormatDuration(remaining)}。", $"{prefix}, remaining {FormatDuration(remaining)}.");
         }
 
         if (session.Kind == AwakeSessionKind.WhileProcessRuns)
         {
-            return $"{prefix}；{session.ProcessName} 正在运行，系统将保持唤醒。";
+            return LanguageService.Text(
+                $"{prefix}；{session.ProcessName} 正在运行，系统将保持唤醒。",
+                $"{prefix}; {session.ProcessName} is running, so the system will stay awake.");
         }
 
-        return $"{prefix}。";
+        return LanguageService.Text($"{prefix}。", $"{prefix}.");
     }
 
     private string FormatClockTime(DateTimeOffset time)
@@ -135,10 +141,14 @@ internal sealed class AwakeController : IDisposable
     {
         if (duration.TotalHours >= 1)
         {
-            return $"{(int)duration.TotalHours} 小时 {duration.Minutes:D2} 分钟";
+            return LanguageService.Text(
+                $"{(int)duration.TotalHours} 小时 {duration.Minutes:D2} 分钟",
+                $"{(int)duration.TotalHours}h {duration.Minutes:D2}m");
         }
 
-        return $"{duration.Minutes:D2} 分钟 {duration.Seconds:D2} 秒";
+        return LanguageService.Text(
+            $"{duration.Minutes:D2} 分钟 {duration.Seconds:D2} 秒",
+            $"{duration.Minutes:D2}m {duration.Seconds:D2}s");
     }
 
     private void ApplyAwakeState(AwakeSession session)

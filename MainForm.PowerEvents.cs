@@ -20,14 +20,14 @@ internal sealed partial class MainForm
     {
         if (e.Mode == PowerModes.Suspend)
         {
-            StopSession("系统即将挂起。");
+            StopSession(T("系统即将挂起。", "System is suspending."));
             ReleaseSessionBehaviors();
         }
     }
 
     private void OnSessionEnding(object sender, SessionEndingEventArgs e)
     {
-        StopSession("系统会话即将结束。");
+        StopSession(T("系统会话即将结束。", "Windows session is ending."));
         ReleaseSessionBehaviors();
     }
 }

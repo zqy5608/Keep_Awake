@@ -11,10 +11,7 @@ internal sealed class AppSettingsStore(string filePath)
 
     public static AppSettingsStore CreateDefault()
     {
-        var directory = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "KeepAwake");
-        return new AppSettingsStore(Path.Combine(directory, "settings.json"));
+        return new AppSettingsStore(Path.Combine(AppDataPath.GetAppDirectory(), "settings.json"));
     }
 
     public AppSettings Load()

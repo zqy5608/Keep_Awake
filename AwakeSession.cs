@@ -27,13 +27,13 @@ internal sealed record AwakeSession(
     string? TriggerName = null)
 {
     public string Title => Origin == AwakeSessionOrigin.Trigger
-        ? $"Trigger：{TriggerName ?? "未命名"}"
+        ? $"{LanguageService.Text("Trigger", "Trigger")}: {TriggerName ?? LanguageService.Text("未命名", "Unnamed")}"
         : Kind switch
-    {
-        AwakeSessionKind.Indefinite => "无限期保持唤醒",
-        AwakeSessionKind.Duration => "定时保持唤醒",
-        AwakeSessionKind.UntilTime => "保持唤醒直到指定时间",
-        AwakeSessionKind.WhileProcessRuns => $"当 {ProcessName} 运行时保持唤醒",
-        _ => "保持唤醒"
-    };
+        {
+            AwakeSessionKind.Indefinite => LanguageService.Text("无限期保持唤醒", "Indefinite keep-awake"),
+            AwakeSessionKind.Duration => LanguageService.Text("定时保持唤醒", "Timed keep-awake"),
+            AwakeSessionKind.UntilTime => LanguageService.Text("保持唤醒直到指定时间", "Keep awake until a time"),
+            AwakeSessionKind.WhileProcessRuns => LanguageService.Text($"当 {ProcessName} 运行时保持唤醒", $"Keep awake while {ProcessName} runs"),
+            _ => LanguageService.Text("保持唤醒", "Keep awake")
+        };
 }

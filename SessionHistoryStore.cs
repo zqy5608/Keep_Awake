@@ -11,10 +11,7 @@ internal sealed class SessionHistoryStore(string filePath)
 
     public static SessionHistoryStore CreateDefault()
     {
-        var directory = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "KeepAwake");
-        return new SessionHistoryStore(Path.Combine(directory, "history.json"));
+        return new SessionHistoryStore(Path.Combine(AppDataPath.GetAppDirectory(), "history.json"));
     }
 
     public SessionHistory Load()

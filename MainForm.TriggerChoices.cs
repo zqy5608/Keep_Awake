@@ -4,7 +4,7 @@ internal sealed partial class MainForm
 {
     private sealed record TriggerRuleListItem(TriggerRule Rule)
     {
-        public override string ToString() => $"{(Rule.IsEnabled ? "启用" : "停用")} - {Rule.Name}";
+        public override string ToString() => $"{(Rule.IsEnabled ? T("启用", "On") : T("停用", "Off"))} - {Rule.Name}";
     }
 
     private sealed record TriggerConditionListItem(TriggerCondition Condition)
@@ -25,8 +25,8 @@ internal sealed partial class MainForm
     {
         public static readonly TriggerMatchModeChoice[] All =
         [
-            new("全部满足", TriggerMatchMode.All),
-            new("任一满足", TriggerMatchMode.Any)
+            new(T("全部满足", "All"), TriggerMatchMode.All),
+            new(T("任一满足", "Any"), TriggerMatchMode.Any)
         ];
 
         public static TriggerMatchModeChoice FromMode(TriggerMatchMode mode)
@@ -47,24 +47,24 @@ internal sealed partial class MainForm
     {
         public static readonly TriggerConditionChoice[] All =
         [
-            new("进程正在运行", TriggerConditionKind.ProcessRunning, true, false, "进程名，如 Code.exe", string.Empty),
-            new("前台进程是", TriggerConditionKind.ForegroundProcess, true, false, "进程名，如 Code.exe", string.Empty),
-            new("已接入电源", TriggerConditionKind.AcConnected, false, false, string.Empty, string.Empty),
-            new("未接入电源", TriggerConditionKind.AcDisconnected, false, false, string.Empty, string.Empty),
-            new("电池高于阈值", TriggerConditionKind.BatteryAboveThreshold, false, true, string.Empty, "%"),
-            new("电池低于阈值", TriggerConditionKind.BatteryBelowThreshold, false, true, string.Empty, "%"),
-            new("拥有本机 IP", TriggerConditionKind.LocalIpAddressPresent, true, false, "IP，如 192.168.1.10", string.Empty),
-            new("使用 DNS", TriggerConditionKind.DnsServerPresent, true, false, "DNS IP，如 1.1.1.1", string.Empty),
-            new("网络接口在线", TriggerConditionKind.NetworkInterfaceOnline, true, false, "接口名，如 Wi-Fi", string.Empty),
-            new("外接显示器已连接", TriggerConditionKind.ExternalDisplayConnected, false, false, string.Empty, string.Empty),
-            new("磁盘已挂载", TriggerConditionKind.DriveMounted, true, false, "盘符，如 D:", string.Empty),
-            new("CPU 高于阈值", TriggerConditionKind.CpuUsageAboveThreshold, false, true, string.Empty, "%"),
-            new("GPU 高于阈值", TriggerConditionKind.GpuUsageAboveThreshold, false, true, string.Empty, "%"),
-            new("磁盘读写高于阈值", TriggerConditionKind.DiskThroughputAboveThreshold, false, true, string.Empty, " MB/s"),
-            new("网络吞吐高于阈值", TriggerConditionKind.NetworkThroughputAboveThreshold, false, true, string.Empty, " MB/s"),
-            new("USB 设备已连接", TriggerConditionKind.UsbDeviceConnected, true, false, "可留空，或填设备名/ID", string.Empty),
-            new("Bluetooth 设备已连接", TriggerConditionKind.BluetoothDeviceConnected, true, false, "可留空，或填设备名/ID", string.Empty),
-            new("音频设备可用", TriggerConditionKind.AudioDeviceAvailable, true, false, "可留空，或填设备名/ID", string.Empty)
+            new(T("进程正在运行", "Process is running"), TriggerConditionKind.ProcessRunning, true, false, T("进程名，如 Code.exe", "Process name, such as Code.exe"), string.Empty),
+            new(T("前台进程是", "Foreground process is"), TriggerConditionKind.ForegroundProcess, true, false, T("进程名，如 Code.exe", "Process name, such as Code.exe"), string.Empty),
+            new(T("已接入电源", "AC connected"), TriggerConditionKind.AcConnected, false, false, string.Empty, string.Empty),
+            new(T("未接入电源", "AC disconnected"), TriggerConditionKind.AcDisconnected, false, false, string.Empty, string.Empty),
+            new(T("电池高于阈值", "Battery above threshold"), TriggerConditionKind.BatteryAboveThreshold, false, true, string.Empty, "%"),
+            new(T("电池低于阈值", "Battery below threshold"), TriggerConditionKind.BatteryBelowThreshold, false, true, string.Empty, "%"),
+            new(T("拥有本机 IP", "Local IP present"), TriggerConditionKind.LocalIpAddressPresent, true, false, T("IP，如 192.168.1.10", "IP, such as 192.168.1.10"), string.Empty),
+            new(T("使用 DNS", "DNS server present"), TriggerConditionKind.DnsServerPresent, true, false, T("DNS IP，如 1.1.1.1", "DNS IP, such as 1.1.1.1"), string.Empty),
+            new(T("网络接口在线", "Network interface online"), TriggerConditionKind.NetworkInterfaceOnline, true, false, T("接口名，如 Wi-Fi", "Interface name, such as Wi-Fi"), string.Empty),
+            new(T("外接显示器已连接", "External display connected"), TriggerConditionKind.ExternalDisplayConnected, false, false, string.Empty, string.Empty),
+            new(T("磁盘已挂载", "Drive mounted"), TriggerConditionKind.DriveMounted, true, false, T("盘符，如 D:", "Drive letter, such as D:"), string.Empty),
+            new(T("CPU 高于阈值", "CPU above threshold"), TriggerConditionKind.CpuUsageAboveThreshold, false, true, string.Empty, "%"),
+            new(T("GPU 高于阈值", "GPU above threshold"), TriggerConditionKind.GpuUsageAboveThreshold, false, true, string.Empty, "%"),
+            new(T("磁盘读写高于阈值", "Disk throughput above threshold"), TriggerConditionKind.DiskThroughputAboveThreshold, false, true, string.Empty, " MB/s"),
+            new(T("网络吞吐高于阈值", "Network throughput above threshold"), TriggerConditionKind.NetworkThroughputAboveThreshold, false, true, string.Empty, " MB/s"),
+            new(T("USB 设备已连接", "USB device connected"), TriggerConditionKind.UsbDeviceConnected, true, false, T("可留空，或填设备名/ID", "Blank for any, or enter device name/ID"), string.Empty),
+            new(T("Bluetooth 设备已连接", "Bluetooth device connected"), TriggerConditionKind.BluetoothDeviceConnected, true, false, T("可留空，或填设备名/ID", "Blank for any, or enter device name/ID"), string.Empty),
+            new(T("音频设备可用", "Audio device available"), TriggerConditionKind.AudioDeviceAvailable, true, false, T("可留空，或填设备名/ID", "Blank for any, or enter device name/ID"), string.Empty)
         ];
 
         public static TriggerConditionChoice FromKind(TriggerConditionKind kind)

@@ -4,13 +4,13 @@ namespace KeepAwake;
 
 internal sealed partial class MainForm
 {
-    private const string DirectoryActivityTriggerName = "目录活动";
+    private static string DirectoryActivityTriggerName => T("目录活动", "Directory activity");
 
     private Control BuildAdvancedPanel()
     {
         var group = new GroupBox
         {
-            Text = "高级",
+            Text = T("高级", "Advanced"),
             Dock = DockStyle.Fill,
             AutoSize = true,
             Padding = new Padding(14),
@@ -59,19 +59,19 @@ internal sealed partial class MainForm
 
         panel.Controls.Add(_driveAliveEnabledCheckBox);
         panel.Controls.Add(_driveAliveComboBox);
-        panel.Controls.Add(new Label { Text = "每", AutoSize = true, Margin = new Padding(0, 5, 0, 0) });
+        panel.Controls.Add(new Label { Text = T("每", "Every"), AutoSize = true, Margin = new Padding(0, 5, 0, 0) });
         panel.Controls.Add(_driveAliveInterval);
-        panel.Controls.Add(new Label { Text = "秒", AutoSize = true, Margin = new Padding(0, 5, 16, 0) });
+        panel.Controls.Add(new Label { Text = T("秒", "sec"), AutoSize = true, Margin = new Padding(0, 5, 16, 0) });
     }
 
     private void BuildDirectoryActivityControls(FlowLayoutPanel panel)
     {
-        _directoryActivityEnabledCheckBox.Text = "目录活动";
+        _directoryActivityEnabledCheckBox.Text = T("目录活动", "Directory activity");
         _directoryActivityEnabledCheckBox.AutoSize = true;
         _directoryActivityEnabledCheckBox.Margin = new Padding(16, 4, 8, 0);
 
         _directoryActivityPathTextBox.Width = 210;
-        _directoryActivityPathTextBox.PlaceholderText = "选择目录";
+        _directoryActivityPathTextBox.PlaceholderText = T("选择目录", "Choose directory");
 
         var browseButton = new Button { Text = "...", Width = 34 };
         browseButton.Click += (_, _) => BrowseDirectoryActivityPath();
@@ -85,15 +85,15 @@ internal sealed partial class MainForm
         panel.Controls.Add(_directoryActivityPathTextBox);
         panel.Controls.Add(browseButton);
         panel.Controls.Add(_directoryQuietSeconds);
-        panel.Controls.Add(new Label { Text = "秒内", AutoSize = true, Margin = new Padding(0, 5, 16, 0) });
+        panel.Controls.Add(new Label { Text = T("秒内", "sec"), AutoSize = true, Margin = new Padding(0, 5, 16, 0) });
     }
 
     private void BuildConfigControls(FlowLayoutPanel panel)
     {
-        var exportButton = new Button { Text = "导出配置", AutoSize = true };
+        var exportButton = new Button { Text = T("导出配置", "Export settings"), AutoSize = true };
         exportButton.Click += (_, _) => ExportSettings();
 
-        var importButton = new Button { Text = "导入配置", AutoSize = true };
+        var importButton = new Button { Text = T("导入配置", "Import settings"), AutoSize = true };
         importButton.Click += (_, _) => ImportSettings();
 
         panel.Controls.Add(exportButton);
@@ -112,7 +112,7 @@ internal sealed partial class MainForm
         if (dialog.ShowDialog(this) == DialogResult.OK)
         {
             _settingsStore.ExportTo(dialog.FileName, _settings);
-            ShowNotification("Keep Awake", "配置已导出。");
+            ShowNotification("Keep Awake", T("配置已导出。", "Settings exported."));
         }
     }
 
@@ -127,7 +127,7 @@ internal sealed partial class MainForm
         {
             _settings = _settingsStore.ImportFrom(dialog.FileName);
             ApplySettingsToControls();
-            ShowNotification("Keep Awake", "配置已导入。");
+            ShowNotification("Keep Awake", T("配置已导入。", "Settings imported."));
         }
     }
 
@@ -181,7 +181,7 @@ internal sealed partial class MainForm
 
         if (!active && current?.TriggerName == DirectoryActivityTriggerName)
         {
-            StopSession("目录活动已停止。");
+            StopSession(T("目录活动已停止。", "Directory activity stopped."));
         }
     }
 

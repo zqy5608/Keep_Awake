@@ -14,6 +14,9 @@ var tests = new (string Name, Action Test)[]
     ("trigger system activity conditions match", TriggerSystemActivityConditionsMatch),
     ("trigger device conditions match", TriggerDeviceConditionsMatch),
     ("theme service follows dark registry value", ThemeServiceFollowsDarkRegistryValue),
+    ("language service normalizes codes", LanguageServiceNormalizesCodes),
+    ("controller supports English status language", ControllerSupportsEnglishStatusLanguage),
+    ("app data path honors override", AppDataPathHonorsOverride),
     ("directory activity detects recent file", DirectoryActivityDetectsRecentFile),
     ("behavior settings normalize ranges", BehaviorSettingsNormalizeRanges),
     ("settings export import round trips", SettingsExportImportRoundTrips),
@@ -102,6 +105,7 @@ static void CorruptSettingsFallBackToDefaults()
     Assert(settings.StartTriggersOnStartup, "start triggers on startup default should be true");
     Assert(settings.Use24HourTime, "24-hour time default should be true");
     Assert(settings.FollowSystemTheme, "follow system theme default should be true");
+    Assert(settings.LanguageCode == LanguageService.Chinese, "language default should be Chinese");
     Assert(settings.CustomTrayIconPath is null, "custom tray icon default should be null");
     Assert(settings.CustomNotificationSoundPath is null, "custom notification sound default should be null");
 }
@@ -256,6 +260,53 @@ static void ThemeServiceFollowsDarkRegistryValue()
     Assert(!ThemeService.ShouldUseDarkTheme(false, 0), "disabled follow setting should keep light theme");
 }
 
+static void LanguageServiceNormalizesCodes()
+{
+    Assert(LanguageService.Normalize("en-US") == LanguageService.English, "en-US should be accepted");
+    Assert(LanguageService.Normalize("missing") == LanguageService.Chinese, "unknown language should fall back to Chinese");
+}
+
+static void ControllerSupportsEnglishStatusLanguage()
+{
+    var previousLanguage = LanguageService.CurrentCode;
+    LanguageService.CurrentCode = LanguageService.English;
+    var awake = new FakeAwakeStateService();
+    var power = new FakePowerStatusProvider(new PowerStatusSnapshot(false, true, null));
+    try
+    {
+        using var controller = new AwakeController(awake, power);
+        controller.Start(new AwakeSession(
+            AwakeSessionKind.Indefinite,
+            DateTimeOffset.Now,
+            null,
+            null,
+            true,
+            true));
+
+        Assert(controller.StatusTitle == "Keeping awake", "English status title should be used");
+        Assert(controller.StatusDetails.Contains("mode:", StringComparison.OrdinalIgnoreCase), "English status details should be used");
+    }
+    finally
+    {
+        LanguageService.CurrentCode = previousLanguage;
+    }
+}
+
+static void AppDataPathHonorsOverride()
+{
+    var previous = Environment.GetEnvironmentVariable(AppDataPath.OverrideEnvironmentVariable);
+    var root = Path.Combine(Path.GetTempPath(), "KeepAwake.Tests", Guid.NewGuid().ToString("N"));
+    try
+    {
+        Environment.SetEnvironmentVariable(AppDataPath.OverrideEnvironmentVariable, root);
+        Assert(AppDataPath.GetAppDirectory() == Path.Combine(root, "KeepAwake"), "app data override should be used");
+    }
+    finally
+    {
+        Environment.SetEnvironmentVariable(AppDataPath.OverrideEnvironmentVariable, previous);
+    }
+}
+
 static TriggerEvaluator NewTriggerEvaluator(
     string[]? processes = null,
     string? foregroundProcess = null,
@@ -402,21 +453,30 @@ static void TriggerSessionIsNotSavedForStartupRestore()
 
 static void ControllerSupports12HourStatusTime()
 {
+    var previousLanguage = LanguageService.CurrentCode;
+    LanguageService.CurrentCode = LanguageService.Chinese;
     var awake = new FakeAwakeStateService();
     var power = new FakePowerStatusProvider(new PowerStatusSnapshot(false, true, null));
-    using var controller = new AwakeController(awake, power) { Use24HourTime = false };
-    var startedAt = new DateTimeOffset(DateTime.Today.AddHours(13).AddMinutes(5));
+    try
+    {
+        using var controller = new AwakeController(awake, power) { Use24HourTime = false };
+        var startedAt = new DateTimeOffset(DateTime.Today.AddHours(13).AddMinutes(5));
 
-    controller.Start(new AwakeSession(
-        AwakeSessionKind.Indefinite,
-        startedAt,
-        null,
-        null,
-        true,
-        true));
+        controller.Start(new AwakeSession(
+            AwakeSessionKind.Indefinite,
+            startedAt,
+            null,
+            null,
+            true,
+            true));
 
-    Assert(controller.StatusDetails.Contains("1:05", StringComparison.Ordinal), "12-hour status should show 1:05");
-    Assert(!controller.StatusDetails.Contains("13:05", StringComparison.Ordinal), "12-hour status should not show 13:05");
+        Assert(controller.StatusDetails.Contains("1:05", StringComparison.Ordinal), "12-hour status should show 1:05");
+        Assert(!controller.StatusDetails.Contains("13:05", StringComparison.Ordinal), "12-hour status should not show 13:05");
+    }
+    finally
+    {
+        LanguageService.CurrentCode = previousLanguage;
+    }
 }
 
 static AwakeSession NewSession()

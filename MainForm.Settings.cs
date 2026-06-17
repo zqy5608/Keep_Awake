@@ -12,6 +12,7 @@ internal sealed partial class MainForm
         _startTriggersOnStartupCheckBox.Checked = _settings.StartTriggersOnStartup;
         _use24HourTimeCheckBox.Checked = _settings.Use24HourTime;
         _followSystemThemeCheckBox.Checked = _settings.FollowSystemTheme;
+        _languageComboBox.SelectedItem = LanguageChoice.FromCode(_settings.LanguageCode);
         _controller.Use24HourTime = _settings.Use24HourTime;
         _lowBatteryProtectionCheckBox.Checked = _settings.LowBatteryProtectionEnabled;
         _hotKeyEnabledCheckBox.Checked = _settings.HotKeyEnabled;
@@ -40,6 +41,8 @@ internal sealed partial class MainForm
         _settings.StartTriggersOnStartup = _startTriggersOnStartupCheckBox.Checked;
         _settings.Use24HourTime = _use24HourTimeCheckBox.Checked;
         _settings.FollowSystemTheme = _followSystemThemeCheckBox.Checked;
+        _settings.LanguageCode = (_languageComboBox.SelectedItem as LanguageChoice)?.Code ?? LanguageService.Chinese;
+        LanguageService.CurrentCode = _settings.LanguageCode;
         _controller.Use24HourTime = _settings.Use24HourTime;
         _settings.LowBatteryProtectionEnabled = _lowBatteryProtectionCheckBox.Checked;
         _settings.LowBatteryThresholdPercent = (int)_lowBatteryThreshold.Value;

@@ -17,7 +17,7 @@ internal sealed partial class MainForm
         root.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
-        _triggersEnabledCheckBox.Text = "启用 Trigger";
+        _triggersEnabledCheckBox.Text = T("启用 Trigger", "Enable Triggers");
         _triggersEnabledCheckBox.AutoSize = true;
         root.Controls.Add(_triggersEnabledCheckBox, 0, 0);
         root.SetColumnSpan(_triggersEnabledCheckBox, 2);
@@ -42,8 +42,8 @@ internal sealed partial class MainForm
         _triggerRulesListBox.SelectedIndexChanged += (_, _) => LoadSelectedTriggerRule();
 
         var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
-        buttons.Controls.Add(NewSmallButton("新增", (_, _) => AddTriggerRule()));
-        buttons.Controls.Add(NewSmallButton("删除", (_, _) => RemoveSelectedTriggerRule()));
+        buttons.Controls.Add(NewSmallButton(T("新增", "Add"), (_, _) => AddTriggerRule()));
+        buttons.Controls.Add(NewSmallButton(T("删除", "Remove"), (_, _) => RemoveSelectedTriggerRule()));
 
         panel.Controls.Add(_triggerRulesListBox);
         panel.Controls.Add(buttons);
@@ -60,7 +60,7 @@ internal sealed partial class MainForm
 
         _triggerNameTextBox.Width = 180;
         _triggerNameTextBox.TextChanged += (_, _) => UpdateSelectedTriggerRuleFromControls();
-        _triggerRuleEnabledCheckBox.Text = "启用此规则";
+        _triggerRuleEnabledCheckBox.Text = T("启用此规则", "Enable this rule");
         _triggerRuleEnabledCheckBox.AutoSize = true;
         _triggerRuleEnabledCheckBox.CheckedChanged += (_, _) => UpdateSelectedTriggerRuleFromControls();
         _triggerMatchModeComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -74,11 +74,11 @@ internal sealed partial class MainForm
 
         var conditionButtons = BuildTriggerConditionButtons();
         var conditionEditor = BuildTriggerConditionEditor();
-        panel.Controls.Add(NewLabel("名称"), 0, 0);
+        panel.Controls.Add(NewLabel(T("名称", "Name")), 0, 0);
         panel.Controls.Add(_triggerNameTextBox, 1, 0);
         panel.Controls.Add(_triggerRuleEnabledCheckBox, 2, 0);
         panel.Controls.Add(_triggerMatchModeComboBox, 3, 0);
-        panel.Controls.Add(NewLabel("条件"), 0, 1);
+        panel.Controls.Add(NewLabel(T("条件", "Conditions")), 0, 1);
         panel.Controls.Add(_triggerConditionsListBox, 1, 1);
         panel.SetColumnSpan(_triggerConditionsListBox, 3);
         panel.Controls.Add(conditionButtons, 1, 2);
@@ -91,8 +91,8 @@ internal sealed partial class MainForm
     private Control BuildTriggerConditionButtons()
     {
         var buttons = new FlowLayoutPanel { AutoSize = true, WrapContents = false };
-        buttons.Controls.Add(NewSmallButton("新增条件", (_, _) => AddTriggerCondition()));
-        buttons.Controls.Add(NewSmallButton("删除条件", (_, _) => RemoveSelectedTriggerCondition()));
+        buttons.Controls.Add(NewSmallButton(T("新增条件", "Add condition"), (_, _) => AddTriggerCondition()));
+        buttons.Controls.Add(NewSmallButton(T("删除条件", "Remove condition"), (_, _) => RemoveSelectedTriggerCondition()));
         return buttons;
     }
 
@@ -110,7 +110,7 @@ internal sealed partial class MainForm
         };
 
         _triggerProcessTextBox.Width = 180;
-        _triggerProcessTextBox.PlaceholderText = "进程名，如 Code.exe";
+        _triggerProcessTextBox.PlaceholderText = T("进程名，如 Code.exe", "Process name, such as Code.exe");
         _triggerProcessTextBox.TextChanged += (_, _) => UpdateSelectedTriggerConditionFromControls();
 
         _triggerBatteryThreshold.Minimum = 1;
@@ -146,7 +146,7 @@ internal sealed partial class MainForm
         {
             if (current?.Origin == AwakeSessionOrigin.Trigger)
             {
-                StopSession("Trigger 条件不再满足。");
+                StopSession(T("Trigger 条件不再满足。", "Trigger conditions no longer match."));
             }
 
             return;
