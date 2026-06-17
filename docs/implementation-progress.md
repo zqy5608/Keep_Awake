@@ -1,0 +1,25 @@
+# Keep Awake Implementation Progress
+
+This file tracks each implementation round from the feature plan. A round is only complete after its verification steps pass.
+
+## File Size Guardrail
+
+- Regular C# files target 250 lines or fewer.
+- WinForms UI files may temporarily reach 300 lines, then should be split.
+- Avoid broad rewrites unless a split is needed to keep changes reviewable.
+
+## Rounds
+
+| Round | Goal | Status | Verification | Commit |
+| --- | --- | --- | --- | --- |
+| 1 | Structure split and progress tracking | Complete | `dotnet build .\KeepAwake.csproj`; startup smoke opened `Keep Awake` and exited | `chore: split main form structure` |
+| 2 | Complete Phase 1 basics | Pending | Pending | Pending |
+| 3 | Minimal settings persistence | Pending | Pending | Pending |
+| 4 | Trigger v1 | Pending | Pending | Pending |
+| 5 | Windows experience enhancements | Pending | Pending | Pending |
+| 6 | Advanced features batch | Pending | Pending | Pending |
+
+## Notes
+
+- Keep changes small and validated per round.
+- Prefer built-in Windows/.NET APIs before adding dependencies.
