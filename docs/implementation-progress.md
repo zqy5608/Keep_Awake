@@ -39,6 +39,7 @@ This file tracks each implementation round from the feature plan. A round is onl
 | 25 | Advanced process and service Trigger conditions | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; isolated startup smoke verified a real `EventLog` service Trigger starts a session | `feat: add advanced process triggers` |
 | 26 | Stabilize Trigger condition persistence | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; enum compatibility test verifies old numeric settings still load | `fix: stabilize trigger enum persistence` |
 | 27 | File state Trigger conditions | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; isolated startup smoke verified a real file-exists Trigger starts a session | `feat: add file state triggers` |
+| 28 | Session history CSV/JSON export | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; exporter test verifies CSV escaping and JSON output | `feat: add history export` |
 
 ## Notes
 

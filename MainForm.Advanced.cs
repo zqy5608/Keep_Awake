@@ -29,6 +29,7 @@ internal sealed partial class MainForm
         BuildDirectoryActivityControls(panel);
         BuildCustomizationControls(panel);
         BuildConfigControls(panel);
+        BuildHistoryExportControls(panel);
 
         _debugButton.Text = "Debug";
         _debugButton.AutoSize = true;
