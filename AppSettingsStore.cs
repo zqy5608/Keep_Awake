@@ -1,0 +1,51 @@
+using System.Text.Json;
+
+namespace KeepAwake;
+
+internal sealed class AppSettingsStore(string filePath)
+{
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        WriteIndented = true
+    };
+
+    public static AppSettingsStore CreateDefault()
+    {
+        var directory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "KeepAwake");
+        return new AppSettingsStore(Path.Combine(directory, "settings.json"));
+    }
+
+    public AppSettings Load()
+    {
+        try
+        {
+            if (!File.Exists(filePath))
+            {
+                return new AppSettings();
+            }
+
+            var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(filePath), JsonOptions)
+                ?? new AppSettings();
+            settings.Normalize();
+            return settings;
+        }
+        catch
+        {
+            return new AppSettings();
+        }
+    }
+
+    public void Save(AppSettings settings)
+    {
+        settings.Normalize();
+        var directory = Path.GetDirectoryName(filePath);
+        if (!string.IsNullOrWhiteSpace(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        File.WriteAllText(filePath, JsonSerializer.Serialize(settings, JsonOptions));
+    }
+}

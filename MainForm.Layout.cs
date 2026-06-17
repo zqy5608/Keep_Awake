@@ -180,10 +180,38 @@ internal sealed partial class MainForm
         _closeToTrayCheckBox.Text = "关闭窗口时最小化到托盘";
         _closeToTrayCheckBox.AutoSize = true;
         _closeToTrayCheckBox.Checked = true;
+        _closeToTrayCheckBox.Margin = new Padding(0, 0, 20, 0);
 
         panel.Controls.Add(_preventSleepCheckBox);
         panel.Controls.Add(_keepDisplayCheckBox);
         panel.Controls.Add(_closeToTrayCheckBox);
+        panel.Controls.Add(BuildLowBatteryControls());
+
+        return panel;
+    }
+
+    private Control BuildLowBatteryControls()
+    {
+        var panel = new FlowLayoutPanel
+        {
+            AutoSize = true,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = false,
+            Margin = new Padding(0)
+        };
+
+        _lowBatteryProtectionCheckBox.Text = "低电量停止";
+        _lowBatteryProtectionCheckBox.AutoSize = true;
+        _lowBatteryProtectionCheckBox.Checked = true;
+
+        _lowBatteryThreshold.Minimum = 1;
+        _lowBatteryThreshold.Maximum = 100;
+        _lowBatteryThreshold.Value = 20;
+        _lowBatteryThreshold.Width = 58;
+
+        panel.Controls.Add(_lowBatteryProtectionCheckBox);
+        panel.Controls.Add(_lowBatteryThreshold);
+        panel.Controls.Add(new Label { Text = "%", AutoSize = true, Margin = new Padding(0, 4, 0, 0) });
 
         return panel;
     }

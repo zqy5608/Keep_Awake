@@ -14,7 +14,7 @@ This file tracks each implementation round from the feature plan. A round is onl
 | --- | --- | --- | --- | --- |
 | 1 | Structure split and progress tracking | Complete | `dotnet build .\KeepAwake.csproj`; startup smoke opened `Keep Awake` and exited | `chore: split main form structure` |
 | 2 | Complete Phase 1 basics | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; startup smoke | `feat: complete phase one safeguards` |
-| 3 | Minimal settings persistence | Pending | Pending | Pending |
+| 3 | Minimal settings persistence | Complete | `dotnet build .\KeepAwake.csproj`; settings fallback check; startup smoke created AppData settings | `feat: persist core app settings` |
 | 4 | Trigger v1 | Pending | Pending | Pending |
 | 5 | Windows experience enhancements | Pending | Pending | Pending |
 | 6 | Advanced features batch | Pending | Pending | Pending |

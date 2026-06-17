@@ -91,7 +91,31 @@ internal sealed partial class MainForm
             endsAt,
             processName,
             _preventSleepCheckBox.Checked,
-            _keepDisplayCheckBox.Checked);
+            _keepDisplayCheckBox.Checked,
+            _lowBatteryProtectionCheckBox.Checked,
+            (int)_lowBatteryThreshold.Value);
+    }
+
+    private void ApplySettingsToControls()
+    {
+        _preventSleepCheckBox.Checked = _settings.PreventSystemSleep;
+        _keepDisplayCheckBox.Checked = _settings.KeepDisplayOn;
+        _closeToTrayCheckBox.Checked = _settings.CloseToTray;
+        _lowBatteryProtectionCheckBox.Checked = _settings.LowBatteryProtectionEnabled;
+        _lowBatteryThreshold.Value = Math.Clamp(
+            _settings.LowBatteryThresholdPercent,
+            (int)_lowBatteryThreshold.Minimum,
+            (int)_lowBatteryThreshold.Maximum);
+    }
+
+    private void SaveSettingsFromControls()
+    {
+        _settings.PreventSystemSleep = _preventSleepCheckBox.Checked;
+        _settings.KeepDisplayOn = _keepDisplayCheckBox.Checked;
+        _settings.CloseToTray = _closeToTrayCheckBox.Checked;
+        _settings.LowBatteryProtectionEnabled = _lowBatteryProtectionCheckBox.Checked;
+        _settings.LowBatteryThresholdPercent = (int)_lowBatteryThreshold.Value;
+        _settingsStore.Save(_settings);
     }
 
     private void RefreshProcessList()

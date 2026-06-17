@@ -3,7 +3,8 @@ using KeepAwake;
 var tests = new (string Name, Action Test)[]
 {
     ("low battery stops before wake lock", LowBatteryStopsBeforeWakeLock),
-    ("ac power ignores low battery threshold", AcPowerIgnoresLowBatteryThreshold)
+    ("ac power ignores low battery threshold", AcPowerIgnoresLowBatteryThreshold),
+    ("corrupt settings fall back to defaults", CorruptSettingsFallBackToDefaults)
 };
 
 var failed = 0;
@@ -50,6 +51,25 @@ static void AcPowerIgnoresLowBatteryThreshold()
     Assert(controller.CurrentSession is not null, "session should stay active on AC power");
     Assert(controller.IsKeepingAwake, "wake lock should be active");
     Assert(awake.ApplyCount > 0, "wake lock should apply");
+}
+
+static void CorruptSettingsFallBackToDefaults()
+{
+    var path = Path.Combine(
+        Path.GetTempPath(),
+        "KeepAwake.Tests",
+        Guid.NewGuid().ToString("N"),
+        "settings.json");
+    Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+    File.WriteAllText(path, "{ bad json");
+
+    var settings = new AppSettingsStore(path).Load();
+
+    Assert(settings.PreventSystemSleep, "prevent sleep default should be true");
+    Assert(settings.KeepDisplayOn, "display default should be true");
+    Assert(settings.CloseToTray, "close to tray default should be true");
+    Assert(settings.LowBatteryProtectionEnabled, "low battery default should be true");
+    Assert(settings.LowBatteryThresholdPercent == 20, "low battery threshold default should be 20");
 }
 
 static AwakeSession NewSession()

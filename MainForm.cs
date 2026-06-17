@@ -5,6 +5,7 @@ namespace KeepAwake;
 internal sealed partial class MainForm : Form
 {
     private readonly AwakeController _controller = new();
+    private readonly AppSettingsStore _settingsStore = AppSettingsStore.CreateDefault();
     private readonly System.Windows.Forms.Timer _statusTimer = new();
     private readonly NotifyIcon _notifyIcon;
     private readonly RadioButton _indefiniteRadio = new();
@@ -17,15 +18,19 @@ internal sealed partial class MainForm : Form
     private readonly CheckBox _preventSleepCheckBox = new();
     private readonly CheckBox _keepDisplayCheckBox = new();
     private readonly CheckBox _closeToTrayCheckBox = new();
+    private readonly CheckBox _lowBatteryProtectionCheckBox = new();
+    private readonly NumericUpDown _lowBatteryThreshold = new();
     private readonly Label _statusTitle = new();
     private readonly Label _statusDetails = new();
     private readonly Label _statusDot = new();
     private readonly Button _startButton = new();
     private readonly Button _stopButton = new();
+    private AppSettings _settings;
     private bool _allowExit;
 
     public MainForm()
     {
+        _settings = _settingsStore.Load();
         Text = "Keep Awake";
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(760, 560);
@@ -34,6 +39,7 @@ internal sealed partial class MainForm : Form
 
         _notifyIcon = CreateNotifyIcon();
         BuildLayout();
+        ApplySettingsToControls();
         RefreshProcessList();
         UpdateStatus();
 
@@ -75,6 +81,7 @@ internal sealed partial class MainForm : Form
         }
 
         _statusTimer.Stop();
+        SaveSettingsFromControls();
         _notifyIcon.Visible = false;
         _controller.Dispose();
         base.OnFormClosing(e);
