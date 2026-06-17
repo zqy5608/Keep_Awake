@@ -6,11 +6,13 @@ internal sealed partial class MainForm
     {
         var menu = new ContextMenuStrip();
         menu.Items.Add("打开", null, (_, _) => RestoreFromTray());
-        menu.Items.Add("无限期保持唤醒", null, (_, _) =>
-        {
-            _indefiniteRadio.Checked = true;
-            StartSession();
-        });
+        menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add("无限期保持唤醒", null, (_, _) => StartIndefiniteSession());
+        menu.Items.Add("保持 15 分钟", null, (_, _) => StartDurationSession(15));
+        menu.Items.Add("保持 30 分钟", null, (_, _) => StartDurationSession(30));
+        menu.Items.Add("保持 1 小时", null, (_, _) => StartDurationSession(60));
+        menu.Items.Add("保持 2 小时", null, (_, _) => StartDurationSession(120));
+        menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("停止保持唤醒", null, (_, _) =>
         {
             _controller.Stop();

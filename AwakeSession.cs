@@ -8,13 +8,23 @@ internal enum AwakeSessionKind
     WhileProcessRuns
 }
 
+internal enum AwakeSessionOrigin
+{
+    Manual,
+    Trigger
+}
+
 internal sealed record AwakeSession(
     AwakeSessionKind Kind,
     DateTimeOffset StartedAt,
     DateTimeOffset? EndsAt,
     string? ProcessName,
     bool PreventSystemSleep,
-    bool KeepDisplayOn)
+    bool KeepDisplayOn,
+    bool LowBatteryProtectionEnabled = true,
+    int LowBatteryThresholdPercent = 20,
+    AwakeSessionOrigin Origin = AwakeSessionOrigin.Manual,
+    string? TriggerName = null)
 {
     public string Title => Kind switch
     {

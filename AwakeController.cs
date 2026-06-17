@@ -4,7 +4,20 @@ namespace KeepAwake;
 
 internal sealed class AwakeController : IDisposable
 {
+    private readonly IAwakeStateService _awakeStateService;
+    private readonly IPowerStatusProvider _powerStatusProvider;
     private ExecutionState? _lastAppliedState;
+
+    public AwakeController()
+        : this(new WindowsAwakeStateService(), new WindowsPowerStatusProvider())
+    {
+    }
+
+    public AwakeController(IAwakeStateService awakeStateService, IPowerStatusProvider powerStatusProvider)
+    {
+        _awakeStateService = awakeStateService;
+        _powerStatusProvider = powerStatusProvider;
+    }
 
     public AwakeSession? CurrentSession { get; private set; }
 
@@ -39,6 +52,12 @@ internal sealed class AwakeController : IDisposable
         if (CurrentSession.EndsAt is { } endsAt && now >= endsAt)
         {
             Stop("定时会话已结束。");
+            return;
+        }
+
+        if (ShouldStopForLowBattery(CurrentSession))
+        {
+            Stop($"低电量保护已停止会话：电量低于 {CurrentSession.LowBatteryThresholdPercent}%。");
             return;
         }
 
@@ -83,6 +102,9 @@ internal sealed class AwakeController : IDisposable
 
     private static string BuildActiveDetails(DateTimeOffset now, AwakeSession session)
     {
+        var started = session.StartedAt.ToLocalTime().ToString("HH:mm:ss");
+        var prefix = $"开始 {started}，模式：{session.Title}";
+
         if (session.EndsAt is { } endsAt)
         {
             var remaining = endsAt - now;
@@ -91,15 +113,15 @@ internal sealed class AwakeController : IDisposable
                 remaining = TimeSpan.Zero;
             }
 
-            return $"剩余 {FormatDuration(remaining)}，模式：{session.Title}。";
+            return $"{prefix}，剩余 {FormatDuration(remaining)}。";
         }
 
         if (session.Kind == AwakeSessionKind.WhileProcessRuns)
         {
-            return $"{session.ProcessName} 正在运行，系统将保持唤醒。";
+            return $"{prefix}；{session.ProcessName} 正在运行，系统将保持唤醒。";
         }
 
-        return $"模式：{session.Title}。";
+        return $"{prefix}。";
     }
 
     private static string FormatDuration(TimeSpan duration)
@@ -128,14 +150,28 @@ internal sealed class AwakeController : IDisposable
 
         if (_lastAppliedState == state)
         {
-            NativeAwakeApi.Apply(session.PreventSystemSleep, session.KeepDisplayOn);
+            _awakeStateService.Apply(session.PreventSystemSleep, session.KeepDisplayOn);
             IsKeepingAwake = true;
             return;
         }
 
-        NativeAwakeApi.Apply(session.PreventSystemSleep, session.KeepDisplayOn);
+        _awakeStateService.Apply(session.PreventSystemSleep, session.KeepDisplayOn);
         _lastAppliedState = state;
         IsKeepingAwake = true;
+    }
+
+    private bool ShouldStopForLowBattery(AwakeSession session)
+    {
+        if (!session.LowBatteryProtectionEnabled)
+        {
+            return false;
+        }
+
+        var status = _powerStatusProvider.GetCurrent();
+        return status.IsBatteryPresent
+            && !status.IsAcConnected
+            && status.BatteryPercent is { } percent
+            && percent <= session.LowBatteryThresholdPercent;
     }
 
     private void ReleaseIfNeeded()
@@ -145,7 +181,7 @@ internal sealed class AwakeController : IDisposable
             return;
         }
 
-        NativeAwakeApi.Release();
+        _awakeStateService.Release();
         _lastAppliedState = ExecutionState.Continuous;
         IsKeepingAwake = false;
     }

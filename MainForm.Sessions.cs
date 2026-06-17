@@ -8,19 +8,36 @@ internal sealed partial class MainForm
     {
         try
         {
-            var session = BuildSession();
-            if (session is null)
-            {
-                return;
-            }
-
-            _controller.Start(session);
-            UpdateStatus();
+            StartSession(BuildSession());
         }
         catch (Exception ex)
         {
             MessageBox.Show(this, ex.Message, "无法开始会话", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
+    }
+
+    private void StartSession(AwakeSession? session)
+    {
+        if (session is null)
+        {
+            return;
+        }
+
+        _controller.Start(session);
+        UpdateStatus();
+    }
+
+    private void StartIndefiniteSession()
+    {
+        _indefiniteRadio.Checked = true;
+        StartSession(CreateSession(AwakeSessionKind.Indefinite, null, null));
+    }
+
+    private void StartDurationSession(int minutes)
+    {
+        _durationRadio.Checked = true;
+        _durationMinutes.Value = Math.Clamp(minutes, (int)_durationMinutes.Minimum, (int)_durationMinutes.Maximum);
+        StartSession(CreateSession(AwakeSessionKind.Duration, DateTimeOffset.Now.AddMinutes(minutes), null));
     }
 
     private AwakeSession? BuildSession()
@@ -35,13 +52,7 @@ internal sealed partial class MainForm
 
         if (_durationRadio.Checked)
         {
-            return new AwakeSession(
-                AwakeSessionKind.Duration,
-                now,
-                now.AddMinutes((double)_durationMinutes.Value),
-                null,
-                _preventSleepCheckBox.Checked,
-                _keepDisplayCheckBox.Checked);
+            return CreateSession(AwakeSessionKind.Duration, now.AddMinutes((double)_durationMinutes.Value), null);
         }
 
         if (_untilTimeRadio.Checked)
@@ -54,13 +65,7 @@ internal sealed partial class MainForm
                 target = target.AddDays(1);
             }
 
-            return new AwakeSession(
-                AwakeSessionKind.UntilTime,
-                now,
-                new DateTimeOffset(target),
-                null,
-                _preventSleepCheckBox.Checked,
-                _keepDisplayCheckBox.Checked);
+            return CreateSession(AwakeSessionKind.UntilTime, new DateTimeOffset(target), null);
         }
 
         if (_processRadio.Checked)
@@ -71,20 +76,20 @@ internal sealed partial class MainForm
                 return null;
             }
 
-            return new AwakeSession(
-                AwakeSessionKind.WhileProcessRuns,
-                now,
-                null,
-                process.ProcessName,
-                _preventSleepCheckBox.Checked,
-                _keepDisplayCheckBox.Checked);
+            return CreateSession(AwakeSessionKind.WhileProcessRuns, null, process.ProcessName);
         }
 
+        return CreateSession(AwakeSessionKind.Indefinite, null, null);
+    }
+
+    private AwakeSession CreateSession(AwakeSessionKind kind, DateTimeOffset? endsAt, string? processName)
+    {
+        var now = DateTimeOffset.Now;
         return new AwakeSession(
-            AwakeSessionKind.Indefinite,
+            kind,
             now,
-            null,
-            null,
+            endsAt,
+            processName,
             _preventSleepCheckBox.Checked,
             _keepDisplayCheckBox.Checked);
     }

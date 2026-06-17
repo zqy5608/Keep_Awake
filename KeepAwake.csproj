@@ -8,4 +8,8 @@
     <AssemblyName>KeepAwake</AssemblyName>
     <RootNamespace>KeepAwake</RootNamespace>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="tests\**\*.cs" />
+  </ItemGroup>
 </Project>
