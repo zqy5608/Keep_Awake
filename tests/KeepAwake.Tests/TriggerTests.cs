@@ -155,6 +155,23 @@ internal static class TriggerTests
         True(evaluator.IsMatch(rule), "external display condition should match when display provider reports one");
     }
 
+    public static void TriggerDisplayModeConditionsMatch()
+    {
+        var extendedEvaluator = NewTriggerEvaluator(displayExtended: true);
+        var mirroredEvaluator = NewTriggerEvaluator(displayMirrored: true);
+        var extendedRule = new TriggerRule
+        {
+            Conditions = [new TriggerCondition { Kind = TriggerConditionKind.DisplayExtended }]
+        };
+        var mirroredRule = new TriggerRule
+        {
+            Conditions = [new TriggerCondition { Kind = TriggerConditionKind.DisplayMirrored }]
+        };
+
+        True(extendedEvaluator.IsMatch(extendedRule), "extended display condition should match");
+        True(mirroredEvaluator.IsMatch(mirroredRule), "mirrored display condition should match");
+    }
+
     public static void TriggerSystemActivityConditionsMatch()
     {
         var evaluator = NewTriggerEvaluator(activity: new SystemActivitySnapshot(

@@ -115,9 +115,13 @@ internal sealed class FakeNetworkStatusProvider(
     }
 }
 
-internal sealed class FakeDisplayStatusProvider(bool connected) : IDisplayStatusProvider
+internal sealed class FakeDisplayStatusProvider(bool connected, bool extended, bool mirrored) : IDisplayStatusProvider
 {
     public bool HasExternalDisplay() => connected;
+
+    public bool IsExtendedMode() => extended;
+
+    public bool IsMirroredMode() => mirrored;
 }
 
 internal sealed class FakeStorageStatusProvider(string[] mountedDrives) : IStorageStatusProvider

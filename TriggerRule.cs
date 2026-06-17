@@ -46,7 +46,9 @@ internal enum TriggerConditionKind
     WifiSsidConnected = 29,
     VpnConnected = 30,
     SystemIdleAboveThreshold = 31,
-    TimeWindowActive = 32
+    TimeWindowActive = 32,
+    DisplayExtended = 33,
+    DisplayMirrored = 34
 }
 
 internal sealed class TriggerRule

@@ -62,6 +62,8 @@ internal sealed class TriggerEvaluator(
             TriggerConditionKind.WifiSsidConnected => networkStatusProvider.HasWifiSsid(condition.TextValue),
             TriggerConditionKind.VpnConnected => networkStatusProvider.IsVpnConnected(condition.TextValue),
             TriggerConditionKind.ExternalDisplayConnected => displayStatusProvider.HasExternalDisplay(),
+            TriggerConditionKind.DisplayExtended => displayStatusProvider.IsExtendedMode(),
+            TriggerConditionKind.DisplayMirrored => displayStatusProvider.IsMirroredMode(),
             TriggerConditionKind.DriveMounted => storageStatusProvider.IsDriveMounted(condition.TextValue),
             TriggerConditionKind.FileExists => fileStatusProvider.Exists(condition.TextValue),
             TriggerConditionKind.FileMissing => fileStatusProvider.IsMissing(condition.TextValue),

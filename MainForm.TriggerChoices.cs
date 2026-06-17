@@ -85,6 +85,8 @@ internal sealed partial class MainForm
             new(T("连接 Wi-Fi", "Connected Wi-Fi SSID"), TriggerConditionKind.WifiSsidConnected, true, false, T("Wi-Fi 名称", "Wi-Fi SSID"), string.Empty),
             new(T("VPN 已连接", "VPN connected"), TriggerConditionKind.VpnConnected, true, false, T("可留空，或填 VPN 名称", "Blank for any, or enter VPN name"), string.Empty),
             new(T("外接显示器已连接", "External display connected"), TriggerConditionKind.ExternalDisplayConnected, false, false, string.Empty, string.Empty),
+            new(T("显示器处于扩展模式", "Display is extended"), TriggerConditionKind.DisplayExtended, false, false, string.Empty, string.Empty),
+            new(T("显示器处于镜像模式", "Display is mirrored"), TriggerConditionKind.DisplayMirrored, false, false, string.Empty, string.Empty),
             new(T("磁盘已挂载", "Drive mounted"), TriggerConditionKind.DriveMounted, true, false, T("盘符，如 D:", "Drive letter, such as D:"), string.Empty),
             new(T("文件存在", "File exists"), TriggerConditionKind.FileExists, true, false, T("完整文件路径", "Full file path"), string.Empty),
             new(T("文件缺失", "File is missing"), TriggerConditionKind.FileMissing, true, false, T("完整文件路径", "Full file path"), string.Empty),

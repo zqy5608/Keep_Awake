@@ -37,6 +37,7 @@ internal static class TestCatalog
         new("trigger idle and time-window conditions match", TimeTriggerTests.TriggerIdleAndTimeWindowConditionsMatch),
         new("time window matcher handles midnight", TimeTriggerTests.TimeWindowMatcherHandlesMidnight),
         new("trigger external display condition matches", TriggerTests.TriggerExternalDisplayConditionMatches),
+        new("trigger display mode conditions match", TriggerTests.TriggerDisplayModeConditionsMatch),
         new("trigger system activity conditions match", TriggerTests.TriggerSystemActivityConditionsMatch),
         new("trigger device conditions match", TriggerTests.TriggerDeviceConditionsMatch),
         new("trigger device usage conditions match", TriggerTests.TriggerDeviceUsageConditionsMatch)
