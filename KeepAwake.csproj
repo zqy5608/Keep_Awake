@@ -11,5 +11,6 @@
 
   <ItemGroup>
     <Compile Remove="tests\**\*.cs" />
+    <Compile Remove="cli\**\*.cs" />
   </ItemGroup>
 </Project>

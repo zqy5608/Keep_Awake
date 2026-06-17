@@ -11,6 +11,7 @@ Windows desktop app inspired by Amphetamine for macOS. It keeps Windows awake by
 - Optional display wake lock, so the screen can stay on as well.
 - Tray icon with quick open, start, stop, and exit actions.
 - Low-battery protection, battery-power auto-stop, screen saver control, idle lock, optional mouse movement, saved preferences, settings import/export, session history, a minimal Trigger v1 panel, hotkey toggle, launch-at-login, Drive Alive, directory activity monitoring, and a debug view.
+- Local named-pipe control plus a scriptable CLI for status, start, stop, and toggle commands.
 
 ## Product Plan
 
@@ -22,10 +23,23 @@ The Windows feature mapping and roadmap live in [docs/windows-feature-list.md](d
 dotnet run --project .\KeepAwake.csproj
 ```
 
+## CLI
+
+The desktop app must be running first. The CLI talks to it through a local named pipe, so it is also usable from PowerShell scripts.
+
+```powershell
+dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj
+.\cli\KeepAwake.Cli\bin\Debug\net9.0-windows\KeepAwake.Cli.exe status
+.\cli\KeepAwake.Cli\bin\Debug\net9.0-windows\KeepAwake.Cli.exe start --duration 30m
+.\cli\KeepAwake.Cli\bin\Debug\net9.0-windows\KeepAwake.Cli.exe start --until 23:00
+.\cli\KeepAwake.Cli\bin\Debug\net9.0-windows\KeepAwake.Cli.exe start --while-process ffmpeg
+.\cli\KeepAwake.Cli\bin\Debug\net9.0-windows\KeepAwake.Cli.exe stop
+```
+
 ## Publish
 
 ```powershell
 dotnet publish .\KeepAwake.csproj -c Release -r win-x64 --self-contained false
 ```
 
-The first version intentionally keeps the implementation small and auditable. Future Amphetamine-aligned features can include saved rules, global shortcuts, launch-at-login, battery-aware defaults, and richer trigger combinations.
+The first version intentionally keeps the implementation small and auditable. Future Amphetamine-aligned features can include richer trigger combinations, network/device/system triggers, Windows Toast notifications, and deeper customization.

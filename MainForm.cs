@@ -15,6 +15,7 @@ internal sealed partial class MainForm : Form
     private readonly ActivityLog _activityLog = new();
     private readonly SessionHistoryTracker _historyTracker = new(SessionHistoryStore.CreateDefault());
     private readonly AppSettingsStore _settingsStore = AppSettingsStore.CreateDefault();
+    private readonly LocalControlServer _localControlServer;
     private readonly System.Windows.Forms.Timer _statusTimer = new();
     private readonly NotifyIcon _notifyIcon;
     private readonly RadioButton _indefiniteRadio = new();
@@ -68,11 +69,13 @@ internal sealed partial class MainForm : Form
         Font = new Font("Segoe UI", 9F);
         Icon = SystemIcons.Application;
 
+        _localControlServer = new LocalControlServer(HandleLocalControlCommand);
         _notifyIcon = CreateNotifyIcon();
         BuildLayout();
         ApplySettingsToControls();
         ApplyHotKeyRegistration();
         RegisterPowerEvents();
+        StartLocalControlServer();
         RefreshProcessList();
         UpdateStatus();
 
@@ -123,6 +126,7 @@ internal sealed partial class MainForm : Form
         ReleaseHotKey();
         ReleaseSessionBehaviors();
         UnregisterPowerEvents();
+        _localControlServer.Dispose();
         SaveSettingsFromControls();
         _notifyIcon.Visible = false;
         _controller.Dispose();

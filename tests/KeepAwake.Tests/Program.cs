@@ -9,7 +9,9 @@ var tests = new (string Name, Action Test)[]
     ("trigger all mode requires every condition", TriggerAllModeRequiresEveryCondition),
     ("directory activity detects recent file", DirectoryActivityDetectsRecentFile),
     ("behavior settings normalize ranges", BehaviorSettingsNormalizeRanges),
-    ("settings export import round trips", SettingsExportImportRoundTrips)
+    ("settings export import round trips", SettingsExportImportRoundTrips),
+    ("local control parses duration command", LocalControlParsesDurationCommand),
+    ("local control parses quoted process command", LocalControlParsesQuotedProcessCommand)
 };
 
 var failed = 0;
@@ -172,6 +174,32 @@ static void SettingsExportImportRoundTrips()
 
     Assert(!imported.KeepDisplayOn, "import should preserve display setting");
     Assert(imported.IdleLockEnabled, "import should preserve behavior setting");
+}
+
+static void LocalControlParsesDurationCommand()
+{
+    var ok = LocalControlCommandParser.TryParse(
+        "start --duration 2h",
+        out var command,
+        out var error);
+
+    Assert(ok, $"duration command should parse: {error}");
+    Assert(command is not null, "duration command should not be null");
+    Assert(command?.Action == LocalControlAction.StartDuration, "duration action should be selected");
+    Assert(command!.DurationMinutes == 120, "2h should parse to 120 minutes");
+}
+
+static void LocalControlParsesQuotedProcessCommand()
+{
+    var ok = LocalControlCommandParser.TryParse(
+        "start --while-process \"ffmpeg worker\"",
+        out var command,
+        out var error);
+
+    Assert(ok, $"process command should parse: {error}");
+    Assert(command is not null, "process command should not be null");
+    Assert(command?.Action == LocalControlAction.StartProcess, "process action should be selected");
+    Assert(command!.ProcessName == "ffmpeg worker", "quoted process name should be preserved");
 }
 
 static AwakeSession NewSession()

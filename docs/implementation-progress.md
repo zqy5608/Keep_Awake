@@ -20,6 +20,7 @@ This file tracks each implementation round from the feature plan. A round is onl
 | 6 | Advanced features batch | Complete | `dotnet build .\KeepAwake.csproj`; directory activity check; startup smoke covered advanced panel | `feat: add advanced activity tools` |
 | 7 | Session behavior controls | Complete | `dotnet build .\KeepAwake.csproj`; behavior setting checks; startup smoke | `feat: add session behavior controls` |
 | 8 | History and settings portability | Complete | `dotnet build .\KeepAwake.csproj`; settings import/export check; startup smoke | `feat: add history and settings portability` |
+| 9 | Local control CLI | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; CLI smoke covered `status`, `start --duration 1m`, `stop` against the running app | `feat: add local control CLI` |
 
 ## Notes
 
