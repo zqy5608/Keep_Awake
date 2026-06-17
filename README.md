@@ -12,6 +12,7 @@ Windows desktop app inspired by Amphetamine for macOS. It keeps Windows awake by
 - Tray icon with quick open, start, stop, and exit actions.
 - Low-battery protection, battery-power auto-stop, charging and energy-saver detection, screen saver control, idle lock, optional mouse movement, saved preferences, default session duration, tray remaining-time text, Chinese/English language selection, Windows Toast notifications with tray fallback, custom tray icon and notification sound, startup-to-tray, manual session restore, independent Trigger startup, system theme following, 12/24-hour status text, settings import/export, session history with CSV/JSON export, a multi-rule Trigger panel with process, foreground process, window-title, command-line, service, power, Wi-Fi/VPN/network, display, storage, file-state, time/idle, CPU/GPU activity, device, audio-output, and camera/microphone usage conditions, hotkeys for session and display wake, launch-at-login, Drive Alive, directory activity monitoring, and a debug view.
 - Local named-pipe control plus a scriptable CLI for status, start, stop, and toggle commands.
+- PowerShell module wrapper in `powershell\KeepAwake` for `Get-KeepAwakeStatus`, `Start-KeepAwake`, `Stop-KeepAwake`, and `Switch-KeepAwake`.
 
 ## Product Plan
 
