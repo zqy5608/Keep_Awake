@@ -20,6 +20,7 @@ internal enum TriggerConditionKind
     ExternalDisplayConnected,
     DriveMounted,
     CpuUsageAboveThreshold,
+    GpuUsageAboveThreshold,
     DiskThroughputAboveThreshold,
     NetworkThroughputAboveThreshold,
     UsbDeviceConnected,

@@ -51,6 +51,7 @@ internal sealed class TriggerEvaluator(
             TriggerConditionKind.ExternalDisplayConnected => displayStatusProvider.HasExternalDisplay(),
             TriggerConditionKind.DriveMounted => storageStatusProvider.IsDriveMounted(condition.TextValue),
             TriggerConditionKind.CpuUsageAboveThreshold => systemActivityProvider.GetCurrent().CpuPercent >= condition.ThresholdPercent,
+            TriggerConditionKind.GpuUsageAboveThreshold => systemActivityProvider.GetCurrent().GpuPercent >= condition.ThresholdPercent,
             TriggerConditionKind.DiskThroughputAboveThreshold => BytesPerSecondIsAtLeast(systemActivityProvider.GetCurrent().DiskBytesPerSecond, condition),
             TriggerConditionKind.NetworkThroughputAboveThreshold => BytesPerSecondIsAtLeast(systemActivityProvider.GetCurrent().NetworkBytesPerSecond, condition),
             TriggerConditionKind.UsbDeviceConnected => deviceStatusProvider.HasUsbDevice(condition.TextValue),

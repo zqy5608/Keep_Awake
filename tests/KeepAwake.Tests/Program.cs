@@ -211,6 +211,7 @@ static void TriggerSystemActivityConditionsMatch()
 {
     var evaluator = NewTriggerEvaluator(activity: new SystemActivitySnapshot(
         CpuPercent: 75,
+        GpuPercent: 65,
         DiskBytesPerSecond: 20 * 1024 * 1024,
         NetworkBytesPerSecond: 8 * 1024 * 1024));
     var rule = new TriggerRule
@@ -219,6 +220,7 @@ static void TriggerSystemActivityConditionsMatch()
         Conditions =
         [
             new TriggerCondition { Kind = TriggerConditionKind.CpuUsageAboveThreshold, ThresholdPercent = 50 },
+            new TriggerCondition { Kind = TriggerConditionKind.GpuUsageAboveThreshold, ThresholdPercent = 50 },
             new TriggerCondition { Kind = TriggerConditionKind.DiskThroughputAboveThreshold, ThresholdPercent = 10 },
             new TriggerCondition { Kind = TriggerConditionKind.NetworkThroughputAboveThreshold, ThresholdPercent = 5 }
         ]
@@ -275,7 +277,7 @@ static TriggerEvaluator NewTriggerEvaluator(
         new FakeNetworkStatusProvider(localIps ?? [], dnsServers ?? [], onlineInterfaces ?? []),
         new FakeDisplayStatusProvider(externalDisplayConnected),
         new FakeStorageStatusProvider(mountedDrives ?? []),
-        new FakeSystemActivityProvider(activity ?? new SystemActivitySnapshot(0, 0, 0)),
+        new FakeSystemActivityProvider(activity ?? new SystemActivitySnapshot(0, 0, 0, 0)),
         new FakeDeviceStatusProvider(usbDevices ?? [], bluetoothDevices ?? [], audioDevices ?? []));
 }
 

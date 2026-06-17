@@ -5,6 +5,7 @@ namespace KeepAwake;
 
 internal sealed record SystemActivitySnapshot(
     double CpuPercent,
+    double GpuPercent,
     double DiskBytesPerSecond,
     double NetworkBytesPerSecond);
 
@@ -17,6 +18,7 @@ internal sealed class WindowsSystemActivityProvider : ISystemActivityProvider
 {
     private readonly PerformanceCounter? _cpuCounter = TryCreateCounter("Processor", "% Processor Time", "_Total");
     private readonly PerformanceCounter? _diskCounter = TryCreateCounter("PhysicalDisk", "Disk Bytes/sec", "_Total");
+    private readonly PerformanceCounter[] _gpuCounters = TryCreateGpuCounters();
     private long? _lastNetworkBytes;
     private DateTimeOffset? _lastNetworkSampledAt;
 
@@ -24,6 +26,7 @@ internal sealed class WindowsSystemActivityProvider : ISystemActivityProvider
     {
         return new SystemActivitySnapshot(
             ReadCounter(_cpuCounter),
+            ReadGpuCounters(_gpuCounters),
             ReadCounter(_diskCounter),
             ReadNetworkBytesPerSecond());
     }
@@ -60,6 +63,27 @@ internal sealed class WindowsSystemActivityProvider : ISystemActivityProvider
         {
             return null;
         }
+    }
+
+    private static PerformanceCounter[] TryCreateGpuCounters()
+    {
+        try
+        {
+            var category = new PerformanceCounterCategory("GPU Engine");
+            return category.GetInstanceNames()
+                .Where(static instance => instance.Contains("engtype_3D", StringComparison.OrdinalIgnoreCase))
+                .Select(static instance => new PerformanceCounter("GPU Engine", "Utilization Percentage", instance, readOnly: true))
+                .ToArray();
+        }
+        catch
+        {
+            return [];
+        }
+    }
+
+    private static double ReadGpuCounters(IEnumerable<PerformanceCounter> counters)
+    {
+        return Math.Clamp(counters.Sum(ReadCounter), 0, 100);
     }
 
     private static double ReadCounter(PerformanceCounter? counter)
