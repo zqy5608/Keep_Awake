@@ -24,6 +24,7 @@ internal sealed partial class MainForm
         }
 
         _controller.Start(session);
+        _activityLog.Add($"{session.Title} started");
         UpdateStatus();
         ShowNotification("Keep Awake", $"{session.Title} 已开始。");
     }
@@ -111,6 +112,7 @@ internal sealed partial class MainForm
             (int)_lowBatteryThreshold.Minimum,
             (int)_lowBatteryThreshold.Maximum);
         ApplyTriggerSettingsToControls();
+        ApplyAdvancedSettingsToControls();
     }
 
     private void SaveSettingsFromControls()
@@ -124,8 +126,45 @@ internal sealed partial class MainForm
         _settings.LaunchAtLogin = _launchAtLoginCheckBox.Checked;
         _settings.NotificationsEnabled = _notificationsEnabledCheckBox.Checked;
         SaveTriggerSettingsFromControls();
+        SaveAdvancedSettingsFromControls();
         _settingsStore.Save(_settings);
         StartupManager.SetEnabled(_settings.LaunchAtLogin);
+    }
+
+    private void ApplyAdvancedSettingsToControls()
+    {
+        _driveAliveEnabledCheckBox.Checked = _settings.DriveAliveEnabled;
+        _driveAliveInterval.Value = Math.Clamp(
+            _settings.DriveAliveIntervalSeconds,
+            (int)_driveAliveInterval.Minimum,
+            (int)_driveAliveInterval.Maximum);
+
+        var driveRoot = _settings.DriveAliveRoot;
+        if (!string.IsNullOrWhiteSpace(driveRoot) && _driveAliveComboBox.Items.Contains(driveRoot))
+        {
+            _driveAliveComboBox.SelectedItem = driveRoot;
+        }
+        else if (_driveAliveComboBox.Items.Count > 0)
+        {
+            _driveAliveComboBox.SelectedIndex = 0;
+        }
+
+        _directoryActivityEnabledCheckBox.Checked = _settings.DirectoryActivityEnabled;
+        _directoryActivityPathTextBox.Text = _settings.DirectoryActivityPath ?? string.Empty;
+        _directoryQuietSeconds.Value = Math.Clamp(
+            _settings.DirectoryActivityQuietSeconds,
+            (int)_directoryQuietSeconds.Minimum,
+            (int)_directoryQuietSeconds.Maximum);
+    }
+
+    private void SaveAdvancedSettingsFromControls()
+    {
+        _settings.DriveAliveEnabled = _driveAliveEnabledCheckBox.Checked;
+        _settings.DriveAliveRoot = _driveAliveComboBox.SelectedItem as string;
+        _settings.DriveAliveIntervalSeconds = (int)_driveAliveInterval.Value;
+        _settings.DirectoryActivityEnabled = _directoryActivityEnabledCheckBox.Checked;
+        _settings.DirectoryActivityPath = _directoryActivityPathTextBox.Text;
+        _settings.DirectoryActivityQuietSeconds = (int)_directoryQuietSeconds.Value;
     }
 
     private void ApplyTriggerSettingsToControls()
@@ -207,6 +246,7 @@ internal sealed partial class MainForm
 
         if (title is not null)
         {
+            _activityLog.Add($"{title} stopped");
             ShowNotification("Keep Awake", $"{title} 已停止。");
         }
     }

@@ -22,9 +22,23 @@ internal sealed class AppSettings
 
     public bool NotificationsEnabled { get; set; } = true;
 
+    public bool DriveAliveEnabled { get; set; }
+
+    public string? DriveAliveRoot { get; set; }
+
+    public int DriveAliveIntervalSeconds { get; set; } = 60;
+
+    public bool DirectoryActivityEnabled { get; set; }
+
+    public string? DirectoryActivityPath { get; set; }
+
+    public int DirectoryActivityQuietSeconds { get; set; } = 60;
+
     public void Normalize()
     {
         LowBatteryThresholdPercent = Math.Clamp(LowBatteryThresholdPercent, 1, 100);
+        DriveAliveIntervalSeconds = Math.Clamp(DriveAliveIntervalSeconds, 15, 3600);
+        DirectoryActivityQuietSeconds = Math.Clamp(DirectoryActivityQuietSeconds, 5, 3600);
         if (Triggers.Count == 0)
         {
             Triggers.Add(new TriggerRule());

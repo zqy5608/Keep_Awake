@@ -6,7 +6,8 @@ var tests = new (string Name, Action Test)[]
     ("ac power ignores low battery threshold", AcPowerIgnoresLowBatteryThreshold),
     ("corrupt settings fall back to defaults", CorruptSettingsFallBackToDefaults),
     ("trigger process condition matches", TriggerProcessConditionMatches),
-    ("trigger all mode requires every condition", TriggerAllModeRequiresEveryCondition)
+    ("trigger all mode requires every condition", TriggerAllModeRequiresEveryCondition),
+    ("directory activity detects recent file", DirectoryActivityDetectsRecentFile)
 };
 
 var failed = 0;
@@ -74,6 +75,8 @@ static void CorruptSettingsFallBackToDefaults()
     Assert(settings.LowBatteryThresholdPercent == 20, "low battery threshold default should be 20");
     Assert(settings.HotKeyEnabled, "hotkey default should be true");
     Assert(settings.NotificationsEnabled, "notifications default should be true");
+    Assert(settings.DriveAliveIntervalSeconds == 60, "drive alive interval default should be 60");
+    Assert(settings.DirectoryActivityQuietSeconds == 60, "directory quiet default should be 60");
 }
 
 static void TriggerProcessConditionMatches()
@@ -115,6 +118,17 @@ static TriggerEvaluator NewTriggerEvaluator(
         new FakeProcessStatusProvider(processes ?? []),
         new FakeForegroundProcessProvider(foregroundProcess),
         new FakePowerStatusProvider(power ?? new PowerStatusSnapshot(false, true, null)));
+}
+
+static void DirectoryActivityDetectsRecentFile()
+{
+    var directory = Path.Combine(Path.GetTempPath(), "KeepAwake.Tests", Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(directory);
+    File.WriteAllText(Path.Combine(directory, "download.tmp"), "active");
+
+    var monitor = new DirectoryActivityMonitor();
+
+    Assert(monitor.IsActive(true, directory, 60, DateTimeOffset.Now), "recent file should be active");
 }
 
 static AwakeSession NewSession()

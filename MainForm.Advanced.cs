@@ -1,0 +1,174 @@
+using System.Text;
+
+namespace KeepAwake;
+
+internal sealed partial class MainForm
+{
+    private const string DirectoryActivityTriggerName = "目录活动";
+
+    private Control BuildAdvancedPanel()
+    {
+        var group = new GroupBox
+        {
+            Text = "高级",
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            Padding = new Padding(14),
+            Margin = new Padding(0, 12, 0, 0)
+        };
+
+        var panel = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = true
+        };
+
+        BuildDriveAliveControls(panel);
+        BuildDirectoryActivityControls(panel);
+
+        _debugButton.Text = "Debug";
+        _debugButton.AutoSize = true;
+        _debugButton.Click += (_, _) => new DebugForm(BuildDebugSnapshot).Show(this);
+        panel.Controls.Add(_debugButton);
+
+        group.Controls.Add(panel);
+        return group;
+    }
+
+    private void BuildDriveAliveControls(FlowLayoutPanel panel)
+    {
+        _driveAliveEnabledCheckBox.Text = "Drive Alive";
+        _driveAliveEnabledCheckBox.AutoSize = true;
+        _driveAliveEnabledCheckBox.Margin = new Padding(0, 4, 8, 0);
+
+        _driveAliveComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+        _driveAliveComboBox.Width = 90;
+        foreach (var drive in DriveInfo.GetDrives().Where(static drive => drive.IsReady))
+        {
+            _driveAliveComboBox.Items.Add(drive.RootDirectory.FullName);
+        }
+
+        _driveAliveInterval.Minimum = 15;
+        _driveAliveInterval.Maximum = 3600;
+        _driveAliveInterval.Value = 60;
+        _driveAliveInterval.Width = 70;
+
+        panel.Controls.Add(_driveAliveEnabledCheckBox);
+        panel.Controls.Add(_driveAliveComboBox);
+        panel.Controls.Add(new Label { Text = "每", AutoSize = true, Margin = new Padding(0, 5, 0, 0) });
+        panel.Controls.Add(_driveAliveInterval);
+        panel.Controls.Add(new Label { Text = "秒", AutoSize = true, Margin = new Padding(0, 5, 16, 0) });
+    }
+
+    private void BuildDirectoryActivityControls(FlowLayoutPanel panel)
+    {
+        _directoryActivityEnabledCheckBox.Text = "目录活动";
+        _directoryActivityEnabledCheckBox.AutoSize = true;
+        _directoryActivityEnabledCheckBox.Margin = new Padding(16, 4, 8, 0);
+
+        _directoryActivityPathTextBox.Width = 210;
+        _directoryActivityPathTextBox.PlaceholderText = "选择目录";
+
+        var browseButton = new Button { Text = "...", Width = 34 };
+        browseButton.Click += (_, _) => BrowseDirectoryActivityPath();
+
+        _directoryQuietSeconds.Minimum = 5;
+        _directoryQuietSeconds.Maximum = 3600;
+        _directoryQuietSeconds.Value = 60;
+        _directoryQuietSeconds.Width = 70;
+
+        panel.Controls.Add(_directoryActivityEnabledCheckBox);
+        panel.Controls.Add(_directoryActivityPathTextBox);
+        panel.Controls.Add(browseButton);
+        panel.Controls.Add(_directoryQuietSeconds);
+        panel.Controls.Add(new Label { Text = "秒内", AutoSize = true, Margin = new Padding(0, 5, 16, 0) });
+    }
+
+    private void BrowseDirectoryActivityPath()
+    {
+        using var dialog = new FolderBrowserDialog();
+        if (Directory.Exists(_directoryActivityPathTextBox.Text))
+        {
+            dialog.SelectedPath = _directoryActivityPathTextBox.Text;
+        }
+
+        if (dialog.ShowDialog(this) == DialogResult.OK)
+        {
+            _directoryActivityPathTextBox.Text = dialog.SelectedPath;
+        }
+    }
+
+    private void HandleDriveAlive()
+    {
+        var message = _driveAliveService.Tick(
+            _driveAliveEnabledCheckBox.Checked,
+            _driveAliveComboBox.SelectedItem as string,
+            (int)_driveAliveInterval.Value,
+            DateTimeOffset.Now);
+
+        if (message is not null)
+        {
+            _activityLog.Add(message);
+        }
+    }
+
+    private void HandleDirectoryActivity()
+    {
+        var current = _controller.CurrentSession;
+        if (current?.Origin == AwakeSessionOrigin.Manual || (current?.Origin == AwakeSessionOrigin.Trigger && current.TriggerName != DirectoryActivityTriggerName))
+        {
+            return;
+        }
+
+        var active = _directoryActivityMonitor.IsActive(
+            _directoryActivityEnabledCheckBox.Checked,
+            _directoryActivityPathTextBox.Text,
+            (int)_directoryQuietSeconds.Value,
+            DateTimeOffset.Now);
+
+        if (active && current is null)
+        {
+            StartSession(CreateDirectoryActivitySession());
+            return;
+        }
+
+        if (!active && current?.TriggerName == DirectoryActivityTriggerName)
+        {
+            StopSession("目录活动已停止。");
+        }
+    }
+
+    private AwakeSession CreateDirectoryActivitySession()
+    {
+        return new AwakeSession(
+            AwakeSessionKind.Indefinite,
+            DateTimeOffset.Now,
+            null,
+            null,
+            _preventSleepCheckBox.Checked,
+            _keepDisplayCheckBox.Checked,
+            _lowBatteryProtectionCheckBox.Checked,
+            (int)_lowBatteryThreshold.Value,
+            AwakeSessionOrigin.Trigger,
+            DirectoryActivityTriggerName);
+    }
+
+    private string BuildDebugSnapshot()
+    {
+        var power = new WindowsPowerStatusProvider().GetCurrent();
+        var builder = new StringBuilder();
+        builder.AppendLine($"Session: {_controller.StatusTitle}");
+        builder.AppendLine($"Details: {_controller.StatusDetails}");
+        builder.AppendLine($"KeepingAwake: {_controller.IsKeepingAwake}");
+        builder.AppendLine($"Power: AC={power.IsAcConnected}, Battery={power.BatteryPercent?.ToString() ?? "n/a"}");
+        builder.AppendLine($"Trigger: Enabled={_triggersEnabledCheckBox.Checked}, Condition={_triggerConditionComboBox.Text}");
+        builder.AppendLine($"DriveAlive: {_driveAliveService.Status}");
+        builder.AppendLine($"DirectoryActivity: {_directoryActivityMonitor.Status}");
+        builder.AppendLine();
+        builder.AppendLine("Recent Events:");
+        builder.AppendLine(_activityLog.ToDisplayText());
+        return builder.ToString();
+    }
+}
