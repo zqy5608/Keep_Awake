@@ -16,6 +16,8 @@ internal static class TestCatalog
         new("behavior settings normalize ranges", SettingsTests.BehaviorSettingsNormalizeRanges),
         new("settings export import round trips", SettingsTests.SettingsExportImportRoundTrips),
         new("settings store preserves trigger enum compatibility", SettingsTests.SettingsStorePreservesTriggerEnumCompatibility),
+        new("lid policy diagnostics parses powercfg output", LidPolicyDiagnosticsTests.LidPolicyDiagnosticsParsesPowerCfgOutput),
+        new("lid policy diagnostics handles missing setting", LidPolicyDiagnosticsTests.LidPolicyDiagnosticsHandlesMissingSetting),
         new("session history exports CSV and JSON", HistoryTests.SessionHistoryExportsCsvAndJson),
         new("local control parses duration command", LocalControlTests.LocalControlParsesDurationCommand),
         new("local control parses quoted process command", LocalControlTests.LocalControlParsesQuotedProcessCommand),

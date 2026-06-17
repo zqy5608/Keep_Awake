@@ -30,6 +30,7 @@ internal sealed partial class MainForm
         BuildCustomizationControls(panel);
         BuildConfigControls(panel);
         BuildHistoryExportControls(panel);
+        BuildLidDiagnosticsControls(panel);
 
         _debugButton.Text = "Debug";
         _debugButton.AutoSize = true;
@@ -87,6 +88,16 @@ internal sealed partial class MainForm
         panel.Controls.Add(browseButton);
         panel.Controls.Add(_directoryQuietSeconds);
         panel.Controls.Add(new Label { Text = T("秒内", "sec"), AutoSize = true, Margin = new Padding(0, 5, 16, 0) });
+    }
+
+    private void BuildLidDiagnosticsControls(FlowLayoutPanel panel)
+    {
+        var button = new Button { Text = T("合盖诊断", "Lid diagnostics"), AutoSize = true };
+        button.Click += (_, _) =>
+        {
+            MessageBox.Show(this, _lidPolicyDiagnostics.GetCurrent().ToDisplayText(), button.Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        };
+        panel.Controls.Add(button);
     }
 
     private void BuildConfigControls(FlowLayoutPanel panel)
@@ -212,6 +223,7 @@ internal sealed partial class MainForm
         builder.AppendLine($"Trigger: Enabled={_triggersEnabledCheckBox.Checked}, Condition={_triggerConditionComboBox.Text}");
         builder.AppendLine($"DriveAlive: {_driveAliveService.Status}");
         builder.AppendLine($"DirectoryActivity: {_directoryActivityMonitor.Status}");
+        builder.AppendLine(_lidPolicyDiagnostics.GetCurrent().ToDisplayText());
         builder.AppendLine();
         builder.AppendLine("Recent Events:");
         builder.AppendLine(_activityLog.ToDisplayText());

@@ -47,6 +47,7 @@ This file tracks each implementation round from the feature plan. A round is onl
 | 33 | Trigger hit count statistics | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; hit-count test verifies normalization and incrementing | `feat: add trigger hit counts` |
 | 34 | Trigger priority and conflict policy | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; selector tests verify priority ordering, tie order, and manual override policy | `feat: add trigger priority policy` |
 | 35 | Display mirror and extend Trigger conditions | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; display-mode test verifies extended and mirrored conditions | `feat: add display mode triggers` |
+| 36 | Lid policy diagnostics | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; parser tests verify powercfg values and missing-setting handling | `feat: add lid policy diagnostics` |
 
 ## Notes
 

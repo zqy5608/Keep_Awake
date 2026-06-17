@@ -14,6 +14,7 @@ internal sealed partial class MainForm : Form
     private readonly DirectoryActivityMonitor _directoryActivityMonitor = new();
     private readonly ActivityLog _activityLog = new();
     private readonly WindowsToastService _toastService = new();
+    private readonly LidPolicyDiagnostics _lidPolicyDiagnostics = new();
     private readonly SessionHistoryTracker _historyTracker = new(SessionHistoryStore.CreateDefault());
     private readonly AppSettingsStore _settingsStore = AppSettingsStore.CreateDefault();
     private readonly LocalControlServer _localControlServer;
