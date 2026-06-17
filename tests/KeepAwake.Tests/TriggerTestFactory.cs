@@ -18,6 +18,8 @@ internal static class TriggerTestFactory
         string[]? mountedDrives = null,
         string[]? existingFiles = null,
         string[]? recentFiles = null,
+        bool idleEnough = false,
+        bool inTimeWindow = false,
         SystemActivitySnapshot? activity = null,
         string[]? usbDevices = null,
         string[]? bluetoothDevices = null,
@@ -34,6 +36,7 @@ internal static class TriggerTestFactory
             new FakeDisplayStatusProvider(externalDisplayConnected),
             new FakeStorageStatusProvider(mountedDrives ?? []),
             new FakeFileStatusProvider(existingFiles ?? [], recentFiles ?? []),
+            new FakeTimeStatusProvider(idleEnough, inTimeWindow),
             new FakeSystemActivityProvider(activity ?? new SystemActivitySnapshot(0, 0, 0, 0)),
             new FakeDeviceStatusProvider(usbDevices ?? [], bluetoothDevices ?? [], audioDevices ?? []),
             new FakeDeviceUsageProvider(cameraInUse, microphoneInUse, audioOutputInUse));

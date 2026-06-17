@@ -30,6 +30,8 @@ internal static class TestCatalog
         new("trigger Wi-Fi and VPN conditions match", NetworkTriggerTests.TriggerWifiAndVpnConditionsMatch),
         new("trigger file conditions match", TriggerTests.TriggerFileConditionsMatch),
         new("trigger power state conditions match", PowerTriggerTests.TriggerPowerStateConditionsMatch),
+        new("trigger idle and time-window conditions match", TimeTriggerTests.TriggerIdleAndTimeWindowConditionsMatch),
+        new("time window matcher handles midnight", TimeTriggerTests.TimeWindowMatcherHandlesMidnight),
         new("trigger external display condition matches", TriggerTests.TriggerExternalDisplayConditionMatches),
         new("trigger system activity conditions match", TriggerTests.TriggerSystemActivityConditionsMatch),
         new("trigger device conditions match", TriggerTests.TriggerDeviceConditionsMatch),

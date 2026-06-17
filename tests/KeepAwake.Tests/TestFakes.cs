@@ -165,6 +165,19 @@ internal sealed class FakeFileStatusProvider(string[] existingFiles, string[] re
     }
 }
 
+internal sealed class FakeTimeStatusProvider(bool idleEnough, bool inTimeWindow) : ITimeStatusProvider
+{
+    public bool IsIdleForAtLeast(int minutes)
+    {
+        return minutes > 0 && idleEnough;
+    }
+
+    public bool IsInTimeWindow(string? window)
+    {
+        return !string.IsNullOrWhiteSpace(window) && inTimeWindow;
+    }
+}
+
 internal sealed class FakeSystemActivityProvider(SystemActivitySnapshot snapshot) : ISystemActivityProvider
 {
     public SystemActivitySnapshot GetCurrent() => snapshot;

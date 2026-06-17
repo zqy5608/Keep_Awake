@@ -68,6 +68,8 @@ internal sealed partial class MainForm
             new(T("文件存在", "File exists"), TriggerConditionKind.FileExists, true, false, T("完整文件路径", "Full file path"), string.Empty),
             new(T("文件缺失", "File is missing"), TriggerConditionKind.FileMissing, true, false, T("完整文件路径", "Full file path"), string.Empty),
             new(T("文件最近变化", "File changed recently"), TriggerConditionKind.FileChangedRecently, true, true, T("完整文件路径", "Full file path"), T(" 秒", " sec")),
+            new(T("系统空闲超过", "System idle above"), TriggerConditionKind.SystemIdleAboveThreshold, false, true, string.Empty, T(" 分钟", " min")),
+            new(T("处于时间段", "Within time window"), TriggerConditionKind.TimeWindowActive, true, false, T("09:00-18:00", "09:00-18:00"), string.Empty),
             new(T("CPU 高于阈值", "CPU above threshold"), TriggerConditionKind.CpuUsageAboveThreshold, false, true, string.Empty, "%"),
             new(T("GPU 高于阈值", "GPU above threshold"), TriggerConditionKind.GpuUsageAboveThreshold, false, true, string.Empty, "%"),
             new(T("磁盘读写高于阈值", "Disk throughput above threshold"), TriggerConditionKind.DiskThroughputAboveThreshold, false, true, string.Empty, " MB/s"),

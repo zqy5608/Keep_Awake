@@ -8,6 +8,7 @@ internal sealed class TriggerEvaluator(
     IDisplayStatusProvider displayStatusProvider,
     IStorageStatusProvider storageStatusProvider,
     IFileStatusProvider fileStatusProvider,
+    ITimeStatusProvider timeStatusProvider,
     ISystemActivityProvider systemActivityProvider,
     IDeviceStatusProvider deviceStatusProvider,
     IDeviceUsageProvider deviceUsageProvider)
@@ -22,6 +23,7 @@ internal sealed class TriggerEvaluator(
             new WindowsDisplayStatusProvider(),
             new WindowsStorageStatusProvider(),
             new WindowsFileStatusProvider(),
+            new WindowsTimeStatusProvider(),
             new WindowsSystemActivityProvider(),
             new WindowsDeviceStatusProvider(),
             new WindowsDeviceUsageProvider());
@@ -64,6 +66,8 @@ internal sealed class TriggerEvaluator(
             TriggerConditionKind.FileExists => fileStatusProvider.Exists(condition.TextValue),
             TriggerConditionKind.FileMissing => fileStatusProvider.IsMissing(condition.TextValue),
             TriggerConditionKind.FileChangedRecently => fileStatusProvider.ChangedWithin(condition.TextValue, condition.ThresholdPercent),
+            TriggerConditionKind.SystemIdleAboveThreshold => timeStatusProvider.IsIdleForAtLeast(condition.ThresholdPercent),
+            TriggerConditionKind.TimeWindowActive => timeStatusProvider.IsInTimeWindow(condition.TextValue),
             TriggerConditionKind.CpuUsageAboveThreshold => systemActivityProvider.GetCurrent().CpuPercent >= condition.ThresholdPercent,
             TriggerConditionKind.GpuUsageAboveThreshold => systemActivityProvider.GetCurrent().GpuPercent >= condition.ThresholdPercent,
             TriggerConditionKind.DiskThroughputAboveThreshold => BytesPerSecondIsAtLeast(systemActivityProvider.GetCurrent().DiskBytesPerSecond, condition),

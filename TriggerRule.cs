@@ -38,7 +38,9 @@ internal enum TriggerConditionKind
     BatteryCharging = 27,
     EnergySaverEnabled = 28,
     WifiSsidConnected = 29,
-    VpnConnected = 30
+    VpnConnected = 30,
+    SystemIdleAboveThreshold = 31,
+    TimeWindowActive = 32
 }
 
 internal sealed class TriggerRule

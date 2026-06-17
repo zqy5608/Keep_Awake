@@ -42,6 +42,7 @@ This file tracks each implementation round from the feature plan. A round is onl
 | 28 | Session history CSV/JSON export | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; exporter test verifies CSV escaping and JSON output | `feat: add history export` |
 | 29 | Charging and energy-saver Trigger conditions | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; power snapshot test verifies charging and energy-saver matching | `feat: add power state triggers` |
 | 30 | Wi-Fi SSID and VPN Trigger conditions | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; network Trigger test verifies Wi-Fi SSID and VPN matching | `feat: add Wi-Fi and VPN triggers` |
+| 31 | Idle and time-window Trigger conditions | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; time-window tests verify regular and cross-midnight windows | `feat: add idle and time triggers` |
 
 ## Notes
 
