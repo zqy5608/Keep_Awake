@@ -50,6 +50,26 @@ internal static class TriggerTests
         True(evaluator.IsMatch(rule), "any mode should pass when one condition is true");
     }
 
+    public static void TriggerAdvancedProcessConditionsMatch()
+    {
+        var evaluator = NewTriggerEvaluator(
+            windowTitles: ["Render Queue"],
+            commandLines: ["ffmpeg --export project"],
+            runningServices: ["Spooler"]);
+        var rule = new TriggerRule
+        {
+            MatchMode = TriggerMatchMode.All,
+            Conditions =
+            [
+                new TriggerCondition { Kind = TriggerConditionKind.WindowTitleMatches, TextValue = "render" },
+                new TriggerCondition { Kind = TriggerConditionKind.CommandLineMatches, TextValue = "--export" },
+                new TriggerCondition { Kind = TriggerConditionKind.ServiceRunning, TextValue = "spool" }
+            ]
+        };
+
+        True(evaluator.IsMatch(rule), "window, command line, and service conditions should match configured fakes");
+    }
+
     public static void TriggerSelectorReturnsFirstMatchingRule()
     {
         var evaluator = NewTriggerEvaluator(processes: ["ffmpeg"]);
@@ -167,6 +187,9 @@ internal static class TriggerTests
     private static TriggerEvaluator NewTriggerEvaluator(
         string[]? processes = null,
         string? foregroundProcess = null,
+        string[]? windowTitles = null,
+        string[]? commandLines = null,
+        string[]? runningServices = null,
         PowerStatusSnapshot? power = null,
         string[]? localIps = null,
         string[]? dnsServers = null,
@@ -182,7 +205,7 @@ internal static class TriggerTests
         bool audioOutputInUse = false)
     {
         return new TriggerEvaluator(
-            new FakeProcessStatusProvider(processes ?? []),
+            new FakeProcessStatusProvider(processes ?? [], windowTitles ?? [], commandLines ?? [], runningServices ?? []),
             new FakeForegroundProcessProvider(foregroundProcess),
             new FakePowerStatusProvider(power ?? new PowerStatusSnapshot(false, true, null)),
             new FakeNetworkStatusProvider(localIps ?? [], dnsServers ?? [], onlineInterfaces ?? []),

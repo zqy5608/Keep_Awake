@@ -49,6 +49,9 @@ internal sealed partial class MainForm
         [
             new(T("进程正在运行", "Process is running"), TriggerConditionKind.ProcessRunning, true, false, T("进程名，如 Code.exe", "Process name, such as Code.exe"), string.Empty),
             new(T("前台进程是", "Foreground process is"), TriggerConditionKind.ForegroundProcess, true, false, T("进程名，如 Code.exe", "Process name, such as Code.exe"), string.Empty),
+            new(T("窗口标题包含", "Window title contains"), TriggerConditionKind.WindowTitleMatches, true, false, T("标题片段，如 Render", "Title fragment, such as Render"), string.Empty),
+            new(T("命令行包含", "Command line contains"), TriggerConditionKind.CommandLineMatches, true, false, T("参数片段，如 --export", "Argument fragment, such as --export"), string.Empty),
+            new(T("Windows 服务正在运行", "Windows service is running"), TriggerConditionKind.ServiceRunning, true, false, T("服务名，如 Spooler", "Service name, such as Spooler"), string.Empty),
             new(T("已接入电源", "AC connected"), TriggerConditionKind.AcConnected, false, false, string.Empty, string.Empty),
             new(T("未接入电源", "AC disconnected"), TriggerConditionKind.AcDisconnected, false, false, string.Empty, string.Empty),
             new(T("电池高于阈值", "Battery above threshold"), TriggerConditionKind.BatteryAboveThreshold, false, true, string.Empty, "%"),

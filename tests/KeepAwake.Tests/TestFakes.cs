@@ -22,13 +22,38 @@ internal sealed class FakePowerStatusProvider(PowerStatusSnapshot snapshot) : IP
     public PowerStatusSnapshot GetCurrent() => snapshot;
 }
 
-internal sealed class FakeProcessStatusProvider(string[] processNames) : IProcessStatusProvider
+internal sealed class FakeProcessStatusProvider(
+    string[] processNames,
+    string[] windowTitles,
+    string[] commandLines,
+    string[] runningServices) : IProcessStatusProvider
 {
     public bool IsRunning(string? processName)
     {
         var normalized = ProcessName.Normalize(processName);
         return normalized is not null
             && processNames.Select(ProcessName.Normalize).Contains(normalized, StringComparer.OrdinalIgnoreCase);
+    }
+
+    public bool HasWindowTitle(string? titleFragment)
+    {
+        return Contains(windowTitles, titleFragment);
+    }
+
+    public bool HasCommandLine(string? commandLineFragment)
+    {
+        return Contains(commandLines, commandLineFragment);
+    }
+
+    public bool IsServiceRunning(string? serviceName)
+    {
+        return Contains(runningServices, serviceName);
+    }
+
+    private static bool Contains(string[] values, string? value)
+    {
+        return !string.IsNullOrWhiteSpace(value)
+            && values.Any(item => item.Contains(value, StringComparison.OrdinalIgnoreCase));
     }
 }
 

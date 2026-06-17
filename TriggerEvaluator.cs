@@ -43,6 +43,9 @@ internal sealed class TriggerEvaluator(
         {
             TriggerConditionKind.ProcessRunning => processStatusProvider.IsRunning(condition.TextValue),
             TriggerConditionKind.ForegroundProcess => foregroundProcessProvider.IsForeground(condition.TextValue),
+            TriggerConditionKind.WindowTitleMatches => processStatusProvider.HasWindowTitle(condition.TextValue),
+            TriggerConditionKind.CommandLineMatches => processStatusProvider.HasCommandLine(condition.TextValue),
+            TriggerConditionKind.ServiceRunning => processStatusProvider.IsServiceRunning(condition.TextValue),
             TriggerConditionKind.AcConnected => powerStatusProvider.GetCurrent().IsAcConnected,
             TriggerConditionKind.AcDisconnected => !powerStatusProvider.GetCurrent().IsAcConnected,
             TriggerConditionKind.BatteryAboveThreshold => BatteryPercentIs(condition, static (actual, threshold) => actual >= threshold),

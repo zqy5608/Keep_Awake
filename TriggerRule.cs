@@ -10,6 +10,9 @@ internal enum TriggerConditionKind
 {
     ProcessRunning,
     ForegroundProcess,
+    WindowTitleMatches,
+    CommandLineMatches,
+    ServiceRunning,
     AcConnected,
     AcDisconnected,
     BatteryAboveThreshold,

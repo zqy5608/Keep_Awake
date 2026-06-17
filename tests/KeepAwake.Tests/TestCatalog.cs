@@ -22,6 +22,7 @@ internal static class TestCatalog
         new("trigger process condition matches", TriggerTests.TriggerProcessConditionMatches),
         new("trigger all mode requires every condition", TriggerTests.TriggerAllModeRequiresEveryCondition),
         new("trigger any mode accepts one matching condition", TriggerTests.TriggerAnyModeAcceptsOneMatchingCondition),
+        new("trigger advanced process conditions match", TriggerTests.TriggerAdvancedProcessConditionsMatch),
         new("trigger selector returns first matching rule", TriggerTests.TriggerSelectorReturnsFirstMatchingRule),
         new("trigger network and storage conditions match", TriggerTests.TriggerNetworkAndStorageConditionsMatch),
         new("trigger external display condition matches", TriggerTests.TriggerExternalDisplayConditionMatches),
