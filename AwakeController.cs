@@ -43,6 +43,17 @@ internal sealed class AwakeController : IDisposable
         StatusDetails = details ?? LanguageService.Text("已手动停止。", "Stopped manually.");
     }
 
+    public void SetCurrentDisplayWake(bool keepDisplayOn)
+    {
+        if (CurrentSession is null)
+        {
+            return;
+        }
+
+        CurrentSession = CurrentSession with { KeepDisplayOn = keepDisplayOn };
+        Tick(DateTimeOffset.Now);
+    }
+
     public void Tick(DateTimeOffset now)
     {
         if (CurrentSession is null)

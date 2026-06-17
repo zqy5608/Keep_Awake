@@ -23,6 +23,7 @@ internal sealed partial class MainForm
         panel.Controls.Add(_use24HourTimeCheckBox);
         panel.Controls.Add(_followSystemThemeCheckBox);
         panel.Controls.Add(BuildLanguageControls());
+        panel.Controls.Add(BuildDefaultDurationControls());
         panel.Controls.Add(_hotKeyEnabledCheckBox);
         panel.Controls.Add(_launchAtLoginCheckBox);
         panel.Controls.Add(_notificationsEnabledCheckBox);
@@ -45,7 +46,7 @@ internal sealed partial class MainForm
         ConfigureCheckBox(_startTriggersOnStartupCheckBox, T("启动运行 Trigger", "Run Triggers at startup"));
         ConfigureCheckBox(_use24HourTimeCheckBox, T("24 小时时间", "24-hour time"));
         ConfigureCheckBox(_followSystemThemeCheckBox, T("跟随系统主题", "Follow system theme"));
-        ConfigureCheckBox(_hotKeyEnabledCheckBox, T("快捷键 Ctrl+Alt+K", "Hotkey Ctrl+Alt+K"));
+        ConfigureCheckBox(_hotKeyEnabledCheckBox, T("快捷键 Ctrl+Alt+K / Ctrl+Alt+D", "Hotkeys Ctrl+Alt+K / Ctrl+Alt+D"));
         ConfigureCheckBox(_launchAtLoginCheckBox, T("开机启动", "Launch at login"));
         ConfigureCheckBox(_notificationsEnabledCheckBox, T("通知", "Notifications"));
         ConfigureCheckBox(_allowScreenSaverCheckBox, T("允许屏保", "Allow screen saver"));
@@ -102,6 +103,14 @@ internal sealed partial class MainForm
         checkBox.Margin = new Padding(0, 0, 20, 0);
     }
 
+    private Control BuildDefaultDurationControls()
+    {
+        _defaultDurationMinutes.Minimum = 1;
+        _defaultDurationMinutes.Maximum = 7 * 24 * 60;
+        _defaultDurationMinutes.Value = 30;
+        return BuildInlineNumberOption(T("默认时长", "Default duration"), _defaultDurationMinutes, T("分钟", "min"));
+    }
+
     private Control BuildLowBatteryControls()
     {
         _lowBatteryProtectionCheckBox.Text = T("低电量停止", "Stop on low battery");
@@ -143,6 +152,23 @@ internal sealed partial class MainForm
         checkBox.Checked = true;
         numeric.Width = 58;
         panel.Controls.Add(checkBox);
+        panel.Controls.Add(numeric);
+        panel.Controls.Add(new Label { Text = suffix, AutoSize = true, Margin = new Padding(0, 4, 0, 0) });
+        return panel;
+    }
+
+    private static Control BuildInlineNumberOption(string label, NumericUpDown numeric, string suffix)
+    {
+        var panel = new FlowLayoutPanel
+        {
+            AutoSize = true,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = false,
+            Margin = new Padding(0, 0, 20, 0)
+        };
+
+        numeric.Width = 58;
+        panel.Controls.Add(new Label { Text = label, AutoSize = true, Margin = new Padding(0, 4, 4, 0) });
         panel.Controls.Add(numeric);
         panel.Controls.Add(new Label { Text = suffix, AutoSize = true, Margin = new Padding(0, 4, 0, 0) });
         return panel;

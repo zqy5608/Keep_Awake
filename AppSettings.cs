@@ -20,6 +20,8 @@ internal sealed class AppSettings
 
     public string LanguageCode { get; set; } = LanguageService.Chinese;
 
+    public int DefaultDurationMinutes { get; set; } = 30;
+
     public bool LowBatteryProtectionEnabled { get; set; } = true;
 
     public int LowBatteryThresholdPercent { get; set; } = 20;
@@ -67,6 +69,7 @@ internal sealed class AppSettings
     public void Normalize()
     {
         LowBatteryThresholdPercent = Math.Clamp(LowBatteryThresholdPercent, 1, 100);
+        DefaultDurationMinutes = Math.Clamp(DefaultDurationMinutes, 1, 7 * 24 * 60);
         IdleLockMinutes = Math.Clamp(IdleLockMinutes, 1, 240);
         MouseJiggleSeconds = Math.Clamp(MouseJiggleSeconds, 15, 3600);
         DriveAliveIntervalSeconds = Math.Clamp(DriveAliveIntervalSeconds, 15, 3600);

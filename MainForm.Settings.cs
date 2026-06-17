@@ -14,6 +14,8 @@ internal sealed partial class MainForm
         _followSystemThemeCheckBox.Checked = _settings.FollowSystemTheme;
         _languageComboBox.SelectedItem = LanguageChoice.FromCode(_settings.LanguageCode);
         _controller.Use24HourTime = _settings.Use24HourTime;
+        _defaultDurationMinutes.Value = ClampToRange(_settings.DefaultDurationMinutes, _defaultDurationMinutes);
+        _durationMinutes.Value = _defaultDurationMinutes.Value;
         _lowBatteryProtectionCheckBox.Checked = _settings.LowBatteryProtectionEnabled;
         _hotKeyEnabledCheckBox.Checked = _settings.HotKeyEnabled;
         _launchAtLoginCheckBox.Checked = _settings.LaunchAtLogin;
@@ -44,6 +46,7 @@ internal sealed partial class MainForm
         _settings.LanguageCode = (_languageComboBox.SelectedItem as LanguageChoice)?.Code ?? LanguageService.Chinese;
         LanguageService.CurrentCode = _settings.LanguageCode;
         _controller.Use24HourTime = _settings.Use24HourTime;
+        _settings.DefaultDurationMinutes = (int)_defaultDurationMinutes.Value;
         _settings.LowBatteryProtectionEnabled = _lowBatteryProtectionCheckBox.Checked;
         _settings.LowBatteryThresholdPercent = (int)_lowBatteryThreshold.Value;
         _settings.HotKeyEnabled = _hotKeyEnabledCheckBox.Checked;

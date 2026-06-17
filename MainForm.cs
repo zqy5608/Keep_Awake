@@ -35,6 +35,7 @@ internal sealed partial class MainForm : Form
     private readonly CheckBox _use24HourTimeCheckBox = new();
     private readonly CheckBox _followSystemThemeCheckBox = new();
     private readonly ComboBox _languageComboBox = new();
+    private readonly NumericUpDown _defaultDurationMinutes = new();
     private readonly CheckBox _lowBatteryProtectionCheckBox = new();
     private readonly NumericUpDown _lowBatteryThreshold = new();
     private readonly CheckBox _hotKeyEnabledCheckBox = new();
@@ -74,6 +75,7 @@ internal sealed partial class MainForm : Form
     private AppSettings _settings;
     private bool _allowExit;
     private bool _hotKeyRegistered;
+    private bool _displayHotKeyRegistered;
     private bool _updatingTriggerEditor;
     private Icon? _customTrayIcon;
 
@@ -158,10 +160,19 @@ internal sealed partial class MainForm : Form
 
     protected override void WndProc(ref Message m)
     {
-        if (m.Msg == NativeHotKeyApi.WmHotKey && m.WParam.ToInt32() == NativeHotKeyApi.DefaultHotKeyId)
+        if (m.Msg == NativeHotKeyApi.WmHotKey)
         {
-            ToggleDefaultSession();
-            return;
+            if (m.WParam.ToInt32() == NativeHotKeyApi.DefaultHotKeyId)
+            {
+                ToggleDefaultSession();
+                return;
+            }
+
+            if (m.WParam.ToInt32() == NativeHotKeyApi.DisplayWakeHotKeyId)
+            {
+                ToggleDisplayWake();
+                return;
+            }
         }
 
         base.WndProc(ref m);

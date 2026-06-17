@@ -4,6 +4,7 @@ var tests = new (string Name, Action Test)[]
 {
     ("low battery stops before wake lock", LowBatteryStopsBeforeWakeLock),
     ("ac power ignores low battery threshold", AcPowerIgnoresLowBatteryThreshold),
+    ("controller toggles current display wake", ControllerTogglesCurrentDisplayWake),
     ("corrupt settings fall back to defaults", CorruptSettingsFallBackToDefaults),
     ("trigger process condition matches", TriggerProcessConditionMatches),
     ("trigger all mode requires every condition", TriggerAllModeRequiresEveryCondition),
@@ -75,6 +76,18 @@ static void AcPowerIgnoresLowBatteryThreshold()
     Assert(awake.ApplyCount > 0, "wake lock should apply");
 }
 
+static void ControllerTogglesCurrentDisplayWake()
+{
+    var awake = new FakeAwakeStateService();
+    using var controller = new AwakeController(awake, new FakePowerStatusProvider(new PowerStatusSnapshot(false, true, null)));
+
+    controller.Start(NewSession());
+    controller.SetCurrentDisplayWake(false);
+
+    Assert(controller.CurrentSession?.KeepDisplayOn == false, "current session should store display wake choice");
+    Assert(awake.LastKeepDisplayOn == false, "wake service should receive updated display wake choice");
+}
+
 static void CorruptSettingsFallBackToDefaults()
 {
     var path = Path.Combine(
@@ -108,6 +121,7 @@ static void CorruptSettingsFallBackToDefaults()
     Assert(settings.Use24HourTime, "24-hour time default should be true");
     Assert(settings.FollowSystemTheme, "follow system theme default should be true");
     Assert(settings.LanguageCode == LanguageService.Chinese, "language default should be Chinese");
+    Assert(settings.DefaultDurationMinutes == 30, "default duration should be 30 minutes");
     Assert(settings.CustomTrayIconPath is null, "custom tray icon default should be null");
     Assert(settings.CustomNotificationSoundPath is null, "custom notification sound default should be null");
 }
@@ -380,6 +394,7 @@ static void BehaviorSettingsNormalizeRanges()
     var settings = new AppSettings
     {
         LowBatteryThresholdPercent = 200,
+        DefaultDurationMinutes = 0,
         IdleLockMinutes = 0,
         MouseJiggleSeconds = 2,
         DriveAliveIntervalSeconds = 2,
@@ -389,6 +404,7 @@ static void BehaviorSettingsNormalizeRanges()
     settings.Normalize();
 
     Assert(settings.LowBatteryThresholdPercent == 100, "low battery threshold should clamp high");
+    Assert(settings.DefaultDurationMinutes == 1, "default duration should clamp low");
     Assert(settings.IdleLockMinutes == 1, "idle lock minutes should clamp low");
     Assert(settings.MouseJiggleSeconds == 15, "mouse jiggle seconds should clamp low");
     Assert(settings.DriveAliveIntervalSeconds == 15, "drive alive seconds should clamp low");
@@ -536,9 +552,12 @@ internal sealed class FakeAwakeStateService : IAwakeStateService
 {
     public int ApplyCount { get; private set; }
 
+    public bool? LastKeepDisplayOn { get; private set; }
+
     public void Apply(bool preventSystemSleep, bool keepDisplayOn)
     {
         ApplyCount++;
+        LastKeepDisplayOn = keepDisplayOn;
     }
 
     public void Release()

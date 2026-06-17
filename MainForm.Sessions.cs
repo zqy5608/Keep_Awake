@@ -39,7 +39,7 @@ internal sealed partial class MainForm
     {
         _durationRadio.Checked = true;
         _durationMinutes.Value = Math.Clamp(minutes, (int)_durationMinutes.Minimum, (int)_durationMinutes.Maximum);
-        StartSession(CreateSession(AwakeSessionKind.Duration, DateTimeOffset.Now.AddMinutes(minutes), null));
+        StartSession(CreateSession(AwakeSessionKind.Duration, DateTimeOffset.Now.AddMinutes((double)_durationMinutes.Value), null));
     }
 
     private AwakeSession? BuildSession()
@@ -141,7 +141,35 @@ internal sealed partial class MainForm
 
         _startButton.Enabled = true;
         _stopButton.Enabled = _controller.CurrentSession is not null;
-        _notifyIcon.Text = _controller.IsKeepingAwake ? T("Keep Awake - 正在保持唤醒", "Keep Awake - active") : "Keep Awake";
+        _notifyIcon.Text = BuildTrayText(DateTimeOffset.Now);
+    }
+
+    private string BuildTrayText(DateTimeOffset now)
+    {
+        if (_controller.CurrentSession is not { } session)
+        {
+            return "Keep Awake";
+        }
+
+        var text = session.EndsAt is { } endsAt
+            ? T($"Keep Awake - 剩余 {FormatTrayDuration(endsAt - now)}", $"Keep Awake - {FormatTrayDuration(endsAt - now)} left")
+            : _controller.IsKeepingAwake
+                ? T("Keep Awake - 正在保持唤醒", "Keep Awake - active")
+                : T("Keep Awake - 等待中", "Keep Awake - waiting");
+
+        return text.Length <= 63 ? text : text[..60] + "...";
+    }
+
+    private static string FormatTrayDuration(TimeSpan duration)
+    {
+        if (duration < TimeSpan.Zero)
+        {
+            duration = TimeSpan.Zero;
+        }
+
+        return duration.TotalHours >= 1
+            ? $"{(int)duration.TotalHours}h {duration.Minutes:D2}m"
+            : $"{duration.Minutes:D2}m {duration.Seconds:D2}s";
     }
 
     private void StopSession(string? details = null)

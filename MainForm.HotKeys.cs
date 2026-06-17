@@ -16,22 +16,33 @@ internal sealed partial class MainForm
         }
 
         _hotKeyRegistered = NativeHotKeyApi.RegisterDefault(Handle);
-        if (!_hotKeyRegistered)
+        _displayHotKeyRegistered = NativeHotKeyApi.RegisterDisplayWake(Handle);
+        if (!_hotKeyRegistered || !_displayHotKeyRegistered)
         {
+            ReleaseHotKey();
             _hotKeyEnabledCheckBox.Checked = false;
-            ShowNotification("Keep Awake", T("快捷键 Ctrl+Alt+K 注册失败，可能已被占用。", "Hotkey Ctrl+Alt+K failed to register; it may already be in use."));
+            ShowNotification("Keep Awake", T("快捷键 Ctrl+Alt+K 或 Ctrl+Alt+D 注册失败，可能已被占用。", "Hotkey Ctrl+Alt+K or Ctrl+Alt+D failed to register; one may already be in use."));
         }
     }
 
     private void ReleaseHotKey()
     {
-        if (!_hotKeyRegistered || !IsHandleCreated)
+        if (!IsHandleCreated)
         {
             return;
         }
 
-        NativeHotKeyApi.UnregisterDefault(Handle);
-        _hotKeyRegistered = false;
+        if (_hotKeyRegistered)
+        {
+            NativeHotKeyApi.UnregisterDefault(Handle);
+            _hotKeyRegistered = false;
+        }
+
+        if (_displayHotKeyRegistered)
+        {
+            NativeHotKeyApi.UnregisterDisplayWake(Handle);
+            _displayHotKeyRegistered = false;
+        }
     }
 
     private void ToggleDefaultSession()
@@ -42,6 +53,18 @@ internal sealed partial class MainForm
             return;
         }
 
-        StartIndefiniteSession();
+        StartDurationSession((int)_defaultDurationMinutes.Value);
+    }
+
+    private void ToggleDisplayWake()
+    {
+        _keepDisplayCheckBox.Checked = !_keepDisplayCheckBox.Checked;
+        _controller.SetCurrentDisplayWake(_keepDisplayCheckBox.Checked);
+        UpdateStatus();
+        ShowNotification(
+            "Keep Awake",
+            _keepDisplayCheckBox.Checked
+                ? T("屏幕常亮已开启。", "Display wake is on.")
+                : T("屏幕常亮已关闭。", "Display wake is off."));
     }
 }
