@@ -35,6 +35,7 @@ This file tracks each implementation round from the feature plan. A round is onl
 | 21 | Audio output in-use Trigger condition | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; startup smoke loaded an audio-output Trigger config with isolated AppData and verified CLI status responds | `feat: add audio output trigger` |
 | 22 | Windows Toast notification path | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; CLI smoke started/stopped a session with notifications enabled and verified the app stayed responsive | `feat: add Windows toast notifications` |
 | 23 | Default duration and tray/hotkey polish | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; isolated startup smoke verified CLI start/stop status with a timed session | `feat: add default duration controls` |
+| 24 | Split oversized test runner | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; recursive line-count check shows all `.cs` files under 250 lines | `test: split oversized test runner` |
 
 ## Notes
 
