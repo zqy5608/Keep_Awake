@@ -34,7 +34,9 @@ internal enum TriggerConditionKind
     ServiceRunning = 23,
     FileExists = 24,
     FileMissing = 25,
-    FileChangedRecently = 26
+    FileChangedRecently = 26,
+    BatteryCharging = 27,
+    EnergySaverEnabled = 28
 }
 
 internal sealed class TriggerRule

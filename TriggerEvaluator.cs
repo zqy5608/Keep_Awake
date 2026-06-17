@@ -50,6 +50,8 @@ internal sealed class TriggerEvaluator(
             TriggerConditionKind.ServiceRunning => processStatusProvider.IsServiceRunning(condition.TextValue),
             TriggerConditionKind.AcConnected => powerStatusProvider.GetCurrent().IsAcConnected,
             TriggerConditionKind.AcDisconnected => !powerStatusProvider.GetCurrent().IsAcConnected,
+            TriggerConditionKind.BatteryCharging => powerStatusProvider.GetCurrent().IsCharging,
+            TriggerConditionKind.EnergySaverEnabled => powerStatusProvider.GetCurrent().IsEnergySaverEnabled,
             TriggerConditionKind.BatteryAboveThreshold => BatteryPercentIs(condition, static (actual, threshold) => actual >= threshold),
             TriggerConditionKind.BatteryBelowThreshold => BatteryPercentIs(condition, static (actual, threshold) => actual <= threshold),
             TriggerConditionKind.LocalIpAddressPresent => networkStatusProvider.HasLocalIpAddress(condition.TextValue),

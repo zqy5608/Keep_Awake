@@ -1,6 +1,7 @@
 using KeepAwake;
 
 using static TestAssert;
+using static TriggerTestFactory;
 
 internal static class TriggerTests
 {
@@ -203,38 +204,4 @@ internal static class TriggerTests
         True(evaluator.IsMatch(rule), "device usage conditions should match configured fakes");
     }
 
-    private static TriggerEvaluator NewTriggerEvaluator(
-        string[]? processes = null,
-        string? foregroundProcess = null,
-        string[]? windowTitles = null,
-        string[]? commandLines = null,
-        string[]? runningServices = null,
-        PowerStatusSnapshot? power = null,
-        string[]? localIps = null,
-        string[]? dnsServers = null,
-        string[]? onlineInterfaces = null,
-        bool externalDisplayConnected = false,
-        string[]? mountedDrives = null,
-        string[]? existingFiles = null,
-        string[]? recentFiles = null,
-        SystemActivitySnapshot? activity = null,
-        string[]? usbDevices = null,
-        string[]? bluetoothDevices = null,
-        string[]? audioDevices = null,
-        bool cameraInUse = false,
-        bool microphoneInUse = false,
-        bool audioOutputInUse = false)
-    {
-        return new TriggerEvaluator(
-            new FakeProcessStatusProvider(processes ?? [], windowTitles ?? [], commandLines ?? [], runningServices ?? []),
-            new FakeForegroundProcessProvider(foregroundProcess),
-            new FakePowerStatusProvider(power ?? new PowerStatusSnapshot(false, true, null)),
-            new FakeNetworkStatusProvider(localIps ?? [], dnsServers ?? [], onlineInterfaces ?? []),
-            new FakeDisplayStatusProvider(externalDisplayConnected),
-            new FakeStorageStatusProvider(mountedDrives ?? []),
-            new FakeFileStatusProvider(existingFiles ?? [], recentFiles ?? []),
-            new FakeSystemActivityProvider(activity ?? new SystemActivitySnapshot(0, 0, 0, 0)),
-            new FakeDeviceStatusProvider(usbDevices ?? [], bluetoothDevices ?? [], audioDevices ?? []),
-            new FakeDeviceUsageProvider(cameraInUse, microphoneInUse, audioOutputInUse));
-    }
 }

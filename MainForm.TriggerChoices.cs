@@ -54,6 +54,8 @@ internal sealed partial class MainForm
             new(T("Windows 服务正在运行", "Windows service is running"), TriggerConditionKind.ServiceRunning, true, false, T("服务名，如 Spooler", "Service name, such as Spooler"), string.Empty),
             new(T("已接入电源", "AC connected"), TriggerConditionKind.AcConnected, false, false, string.Empty, string.Empty),
             new(T("未接入电源", "AC disconnected"), TriggerConditionKind.AcDisconnected, false, false, string.Empty, string.Empty),
+            new(T("电池正在充电", "Battery is charging"), TriggerConditionKind.BatteryCharging, false, false, string.Empty, string.Empty),
+            new(T("节能模式开启", "Energy saver is on"), TriggerConditionKind.EnergySaverEnabled, false, false, string.Empty, string.Empty),
             new(T("电池高于阈值", "Battery above threshold"), TriggerConditionKind.BatteryAboveThreshold, false, true, string.Empty, "%"),
             new(T("电池低于阈值", "Battery below threshold"), TriggerConditionKind.BatteryBelowThreshold, false, true, string.Empty, "%"),
             new(T("拥有本机 IP", "Local IP present"), TriggerConditionKind.LocalIpAddressPresent, true, false, T("IP，如 192.168.1.10", "IP, such as 192.168.1.10"), string.Empty),
