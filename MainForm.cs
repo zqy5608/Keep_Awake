@@ -36,6 +36,8 @@ internal sealed partial class MainForm : Form
     private readonly CheckBox _hotKeyEnabledCheckBox = new();
     private readonly CheckBox _launchAtLoginCheckBox = new();
     private readonly CheckBox _notificationsEnabledCheckBox = new();
+    private readonly TextBox _customTrayIconPathTextBox = new();
+    private readonly TextBox _customNotificationSoundPathTextBox = new();
     private readonly CheckBox _allowScreenSaverCheckBox = new();
     private readonly CheckBox _stopWhenOnBatteryCheckBox = new();
     private readonly CheckBox _idleLockCheckBox = new();
@@ -68,6 +70,7 @@ internal sealed partial class MainForm : Form
     private bool _allowExit;
     private bool _hotKeyRegistered;
     private bool _updatingTriggerEditor;
+    private Icon? _customTrayIcon;
 
     public MainForm()
     {
@@ -142,6 +145,7 @@ internal sealed partial class MainForm : Form
         _notifyIcon.Visible = false;
         _controller.Dispose();
         _screenSaverService.Dispose();
+        _customTrayIcon?.Dispose();
         base.OnFormClosing(e);
     }
 

@@ -24,6 +24,7 @@ This file tracks each implementation round from the feature plan. A round is onl
 | 10 | Startup behavior and clock format | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; startup smoke verified tray-only start, restored manual session, and 12-hour status text | `feat: add startup session restore` |
 | 11 | Multi-rule Trigger editor | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; startup smoke loaded two Trigger rules and verified the second matching rule started a Trigger session | `feat: add multi-rule trigger editor` |
 | 12 | Network, display, and storage Trigger conditions | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; startup smoke verified a mounted system drive Trigger starts a Trigger session | `feat: add network storage triggers` |
+| 13 | Tray icon and notification sound customization | Complete | `dotnet build .\KeepAwake.csproj`; `dotnet build .\cli\KeepAwake.Cli\KeepAwake.Cli.csproj`; `dotnet run --project .\tests\KeepAwake.Tests\KeepAwake.Tests.csproj`; startup smoke loaded a generated `.ico` custom tray icon and verified CLI status still responds | `feat: add tray notification customization` |
 
 ## Notes
 

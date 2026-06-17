@@ -45,6 +45,7 @@ internal sealed partial class MainForm
         _notifyIcon.BalloonTipTitle = title;
         _notifyIcon.BalloonTipText = message;
         _notifyIcon.ShowBalloonTip(2500);
+        PlayCustomNotificationSound();
     }
 
     private void HideToTray()

@@ -28,6 +28,10 @@ internal sealed class AppSettings
 
     public bool NotificationsEnabled { get; set; } = true;
 
+    public string? CustomTrayIconPath { get; set; }
+
+    public string? CustomNotificationSoundPath { get; set; }
+
     public bool AllowScreenSaver { get; set; } = true;
 
     public bool StopWhenOnBattery { get; set; }
@@ -61,6 +65,8 @@ internal sealed class AppSettings
         MouseJiggleSeconds = Math.Clamp(MouseJiggleSeconds, 15, 3600);
         DriveAliveIntervalSeconds = Math.Clamp(DriveAliveIntervalSeconds, 15, 3600);
         DirectoryActivityQuietSeconds = Math.Clamp(DirectoryActivityQuietSeconds, 5, 3600);
+        CustomTrayIconPath = NormalizePath(CustomTrayIconPath);
+        CustomNotificationSoundPath = NormalizePath(CustomNotificationSoundPath);
         if (Triggers.Count == 0)
         {
             Triggers.Add(new TriggerRule());
@@ -70,5 +76,10 @@ internal sealed class AppSettings
         {
             trigger.Normalize();
         }
+    }
+
+    private static string? NormalizePath(string? path)
+    {
+        return string.IsNullOrWhiteSpace(path) ? null : path.Trim();
     }
 }

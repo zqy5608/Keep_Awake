@@ -27,6 +27,7 @@ internal sealed partial class MainForm
 
         BuildDriveAliveControls(panel);
         BuildDirectoryActivityControls(panel);
+        BuildCustomizationControls(panel);
         BuildConfigControls(panel);
 
         _debugButton.Text = "Debug";

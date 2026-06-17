@@ -75,6 +75,9 @@ internal sealed partial class MainForm
         _directoryActivityEnabledCheckBox.Checked = _settings.DirectoryActivityEnabled;
         _directoryActivityPathTextBox.Text = _settings.DirectoryActivityPath ?? string.Empty;
         _directoryQuietSeconds.Value = ClampToRange(_settings.DirectoryActivityQuietSeconds, _directoryQuietSeconds);
+        _customTrayIconPathTextBox.Text = _settings.CustomTrayIconPath ?? string.Empty;
+        _customNotificationSoundPathTextBox.Text = _settings.CustomNotificationSoundPath ?? string.Empty;
+        ApplyCustomTrayIcon();
     }
 
     private void SaveAdvancedSettingsFromControls()
@@ -85,6 +88,9 @@ internal sealed partial class MainForm
         _settings.DirectoryActivityEnabled = _directoryActivityEnabledCheckBox.Checked;
         _settings.DirectoryActivityPath = _directoryActivityPathTextBox.Text;
         _settings.DirectoryActivityQuietSeconds = (int)_directoryQuietSeconds.Value;
+        _settings.CustomTrayIconPath = _customTrayIconPathTextBox.Text;
+        _settings.CustomNotificationSoundPath = _customNotificationSoundPathTextBox.Text;
+        ApplyCustomTrayIcon();
     }
 
     private void ApplyTriggerSettingsToControls()

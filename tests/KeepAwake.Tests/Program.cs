@@ -97,6 +97,8 @@ static void CorruptSettingsFallBackToDefaults()
     Assert(!settings.StartMinimizedToTray, "start to tray default should be false");
     Assert(!settings.RestoreLastSessionOnStartup, "restore session default should be false");
     Assert(settings.Use24HourTime, "24-hour time default should be true");
+    Assert(settings.CustomTrayIconPath is null, "custom tray icon default should be null");
+    Assert(settings.CustomNotificationSoundPath is null, "custom notification sound default should be null");
 }
 
 static void TriggerProcessConditionMatches()
@@ -256,13 +258,21 @@ static void SettingsExportImportRoundTrips()
     Directory.CreateDirectory(directory);
     var store = new AppSettingsStore(Path.Combine(directory, "settings.json"));
     var exported = Path.Combine(directory, "export.json");
-    var settings = new AppSettings { KeepDisplayOn = false, IdleLockEnabled = true };
+    var settings = new AppSettings
+    {
+        KeepDisplayOn = false,
+        IdleLockEnabled = true,
+        CustomTrayIconPath = " C:\\Icons\\keep-awake.ico ",
+        CustomNotificationSoundPath = " C:\\Sounds\\notify.wav "
+    };
 
     store.ExportTo(exported, settings);
     var imported = store.ImportFrom(exported);
 
     Assert(!imported.KeepDisplayOn, "import should preserve display setting");
     Assert(imported.IdleLockEnabled, "import should preserve behavior setting");
+    Assert(imported.CustomTrayIconPath == "C:\\Icons\\keep-awake.ico", "import should normalize custom icon path");
+    Assert(imported.CustomNotificationSoundPath == "C:\\Sounds\\notify.wav", "import should normalize custom sound path");
 }
 
 static void LocalControlParsesDurationCommand()
