@@ -7,7 +7,8 @@ var tests = new (string Name, Action Test)[]
     ("corrupt settings fall back to defaults", CorruptSettingsFallBackToDefaults),
     ("trigger process condition matches", TriggerProcessConditionMatches),
     ("trigger all mode requires every condition", TriggerAllModeRequiresEveryCondition),
-    ("directory activity detects recent file", DirectoryActivityDetectsRecentFile)
+    ("directory activity detects recent file", DirectoryActivityDetectsRecentFile),
+    ("behavior settings normalize ranges", BehaviorSettingsNormalizeRanges)
 };
 
 var failed = 0;
@@ -77,6 +78,12 @@ static void CorruptSettingsFallBackToDefaults()
     Assert(settings.NotificationsEnabled, "notifications default should be true");
     Assert(settings.DriveAliveIntervalSeconds == 60, "drive alive interval default should be 60");
     Assert(settings.DirectoryActivityQuietSeconds == 60, "directory quiet default should be 60");
+    Assert(settings.AllowScreenSaver, "screen saver default should be allowed");
+    Assert(!settings.StopWhenOnBattery, "stop on battery default should be false");
+    Assert(!settings.IdleLockEnabled, "idle lock default should be false");
+    Assert(settings.IdleLockMinutes == 30, "idle lock minutes default should be 30");
+    Assert(!settings.MouseJiggleEnabled, "mouse jiggle default should be false");
+    Assert(settings.MouseJiggleSeconds == 60, "mouse jiggle seconds default should be 60");
 }
 
 static void TriggerProcessConditionMatches()
@@ -129,6 +136,26 @@ static void DirectoryActivityDetectsRecentFile()
     var monitor = new DirectoryActivityMonitor();
 
     Assert(monitor.IsActive(true, directory, 60, DateTimeOffset.Now), "recent file should be active");
+}
+
+static void BehaviorSettingsNormalizeRanges()
+{
+    var settings = new AppSettings
+    {
+        LowBatteryThresholdPercent = 200,
+        IdleLockMinutes = 0,
+        MouseJiggleSeconds = 2,
+        DriveAliveIntervalSeconds = 2,
+        DirectoryActivityQuietSeconds = 2
+    };
+
+    settings.Normalize();
+
+    Assert(settings.LowBatteryThresholdPercent == 100, "low battery threshold should clamp high");
+    Assert(settings.IdleLockMinutes == 1, "idle lock minutes should clamp low");
+    Assert(settings.MouseJiggleSeconds == 15, "mouse jiggle seconds should clamp low");
+    Assert(settings.DriveAliveIntervalSeconds == 15, "drive alive seconds should clamp low");
+    Assert(settings.DirectoryActivityQuietSeconds == 5, "directory activity seconds should clamp low");
 }
 
 static AwakeSession NewSession()

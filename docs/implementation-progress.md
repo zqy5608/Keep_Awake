@@ -18,6 +18,7 @@ This file tracks each implementation round from the feature plan. A round is onl
 | 4 | Trigger v1 | Complete | `dotnet build .\KeepAwake.csproj`; trigger evaluator checks; startup smoke | `feat: add trigger v1 rules` |
 | 5 | Windows experience enhancements | Complete | `dotnet build .\KeepAwake.csproj`; settings checks; startup smoke covered hotkey registration/release | `feat: add Windows convenience controls` |
 | 6 | Advanced features batch | Complete | `dotnet build .\KeepAwake.csproj`; directory activity check; startup smoke covered advanced panel | `feat: add advanced activity tools` |
+| 7 | Session behavior controls | Complete | `dotnet build .\KeepAwake.csproj`; behavior setting checks; startup smoke | `feat: add session behavior controls` |
 
 ## Notes
 

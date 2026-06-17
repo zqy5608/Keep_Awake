@@ -6,6 +6,10 @@ internal sealed partial class MainForm : Form
 {
     private readonly AwakeController _controller = new();
     private readonly TriggerEvaluator _triggerEvaluator = TriggerEvaluator.CreateDefault();
+    private readonly IPowerStatusProvider _powerStatusProvider = new WindowsPowerStatusProvider();
+    private readonly ScreenSaverService _screenSaverService = new();
+    private readonly UserIdleService _userIdleService = new();
+    private readonly MouseJiggleService _mouseJiggleService = new();
     private readonly DriveAliveService _driveAliveService = new();
     private readonly DirectoryActivityMonitor _directoryActivityMonitor = new();
     private readonly ActivityLog _activityLog = new();
@@ -27,6 +31,12 @@ internal sealed partial class MainForm : Form
     private readonly CheckBox _hotKeyEnabledCheckBox = new();
     private readonly CheckBox _launchAtLoginCheckBox = new();
     private readonly CheckBox _notificationsEnabledCheckBox = new();
+    private readonly CheckBox _allowScreenSaverCheckBox = new();
+    private readonly CheckBox _stopWhenOnBatteryCheckBox = new();
+    private readonly CheckBox _idleLockCheckBox = new();
+    private readonly NumericUpDown _idleLockMinutes = new();
+    private readonly CheckBox _mouseJiggleCheckBox = new();
+    private readonly NumericUpDown _mouseJiggleSeconds = new();
     private readonly CheckBox _triggersEnabledCheckBox = new();
     private readonly ComboBox _triggerConditionComboBox = new();
     private readonly TextBox _triggerProcessTextBox = new();
@@ -61,6 +71,7 @@ internal sealed partial class MainForm : Form
         BuildLayout();
         ApplySettingsToControls();
         ApplyHotKeyRegistration();
+        RegisterPowerEvents();
         RefreshProcessList();
         UpdateStatus();
 
@@ -70,6 +81,7 @@ internal sealed partial class MainForm : Form
             try
             {
                 HandleTriggers();
+                HandleSessionBehaviors();
                 HandleDirectoryActivity();
                 HandleDriveAlive();
                 _controller.Tick(DateTimeOffset.Now);
@@ -106,9 +118,12 @@ internal sealed partial class MainForm : Form
 
         _statusTimer.Stop();
         ReleaseHotKey();
+        ReleaseSessionBehaviors();
+        UnregisterPowerEvents();
         SaveSettingsFromControls();
         _notifyIcon.Visible = false;
         _controller.Dispose();
+        _screenSaverService.Dispose();
         base.OnFormClosing(e);
     }
 

@@ -22,6 +22,18 @@ internal sealed class AppSettings
 
     public bool NotificationsEnabled { get; set; } = true;
 
+    public bool AllowScreenSaver { get; set; } = true;
+
+    public bool StopWhenOnBattery { get; set; }
+
+    public bool IdleLockEnabled { get; set; }
+
+    public int IdleLockMinutes { get; set; } = 30;
+
+    public bool MouseJiggleEnabled { get; set; }
+
+    public int MouseJiggleSeconds { get; set; } = 60;
+
     public bool DriveAliveEnabled { get; set; }
 
     public string? DriveAliveRoot { get; set; }
@@ -37,6 +49,8 @@ internal sealed class AppSettings
     public void Normalize()
     {
         LowBatteryThresholdPercent = Math.Clamp(LowBatteryThresholdPercent, 1, 100);
+        IdleLockMinutes = Math.Clamp(IdleLockMinutes, 1, 240);
+        MouseJiggleSeconds = Math.Clamp(MouseJiggleSeconds, 15, 3600);
         DriveAliveIntervalSeconds = Math.Clamp(DriveAliveIntervalSeconds, 15, 3600);
         DirectoryActivityQuietSeconds = Math.Clamp(DirectoryActivityQuietSeconds, 5, 3600);
         if (Triggers.Count == 0)
