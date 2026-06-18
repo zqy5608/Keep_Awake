@@ -7,11 +7,15 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>KeepAwake</AssemblyName>
     <RootNamespace>KeepAwake</RootNamespace>
+    <ApplicationIcon>KeepAwake.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Remove="tests\**\*.cs" />
     <Compile Remove="cli\**\*.cs" />
+    <EmbeddedResource Include="KeepAwake.ico" />
+    <EmbeddedResource Include="Fonts\Nunito.ttf" />
+    <EmbeddedResource Include="Fonts\ZCOOLKuaiLe.ttf" />
   </ItemGroup>
 
   <ItemGroup>

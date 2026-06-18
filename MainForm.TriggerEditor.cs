@@ -178,9 +178,10 @@ internal sealed partial class MainForm
     private void UpdateTriggerInputState()
     {
         var choice = _triggerConditionComboBox.SelectedItem as TriggerConditionChoice;
-        _triggerProcessTextBox.Enabled = choice?.NeedsTextValue == true;
+        _triggerProcessTextBox.Visible = choice?.NeedsTextValue == true;
         _triggerProcessTextBox.PlaceholderText = choice?.PlaceholderText ?? string.Empty;
-        _triggerBatteryThreshold.Enabled = choice?.NeedsThreshold == true;
+        _triggerBatteryThreshold.Visible = choice?.NeedsThreshold == true;
+        _triggerThresholdSuffixLabel.Visible = choice?.NeedsThreshold == true;
         _triggerThresholdSuffixLabel.Text = choice?.ThresholdSuffix ?? string.Empty;
     }
 

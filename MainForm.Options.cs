@@ -4,36 +4,60 @@ internal sealed partial class MainForm
 {
     private Control BuildOptionsPanel()
     {
-        var panel = new FlowLayoutPanel
+        var panel = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill,
+            Dock = DockStyle.Top,
             AutoSize = true,
-            FlowDirection = FlowDirection.LeftToRight,
-            WrapContents = true,
-            Margin = new Padding(0, 14, 0, 12)
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 4,
+            RowCount = 5,
+            Margin = new Padding(0, 10, 0, 8),
+            Padding = Padding.Empty
         };
+        for (var i = 0; i < 4; i++)
+        {
+            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
+        }
+
+        for (var i = 0; i < 5; i++)
+        {
+            panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        }
 
         ConfigureOptionChecks();
-        panel.Controls.Add(_preventSleepCheckBox);
-        panel.Controls.Add(_keepDisplayCheckBox);
-        panel.Controls.Add(_closeToTrayCheckBox);
-        panel.Controls.Add(_startToTrayCheckBox);
-        panel.Controls.Add(_restoreLastSessionCheckBox);
-        panel.Controls.Add(_startTriggersOnStartupCheckBox);
-        panel.Controls.Add(_use24HourTimeCheckBox);
-        panel.Controls.Add(_followSystemThemeCheckBox);
-        panel.Controls.Add(BuildLanguageControls());
-        panel.Controls.Add(BuildDefaultDurationControls());
-        panel.Controls.Add(_hotKeyEnabledCheckBox);
-        panel.Controls.Add(_launchAtLoginCheckBox);
-        panel.Controls.Add(_notificationsEnabledCheckBox);
-        panel.Controls.Add(_allowScreenSaverCheckBox);
-        panel.Controls.Add(_stopWhenOnBatteryCheckBox);
-        panel.Controls.Add(BuildLowBatteryControls());
-        panel.Controls.Add(BuildIdleLockControls());
-        panel.Controls.Add(BuildMouseJiggleControls());
+        AddOption(panel, _preventSleepCheckBox, 0, 0);
+        AddOption(panel, _keepDisplayCheckBox, 1, 0);
+        AddOption(panel, _closeToTrayCheckBox, 2, 0);
+        AddOption(panel, _startToTrayCheckBox, 3, 0);
+        AddOption(panel, _restoreLastSessionCheckBox, 0, 1);
+        AddOption(panel, _startTriggersOnStartupCheckBox, 1, 1);
+        AddOption(panel, _use24HourTimeCheckBox, 2, 1);
+        AddOption(panel, _followSystemThemeCheckBox, 3, 1);
+        AddOption(panel, BuildLanguageControls(), 0, 2);
+        AddOption(panel, BuildDefaultDurationControls(), 1, 2);
+        AddOption(panel, _hotKeyEnabledCheckBox, 2, 2, 2);
+        AddOption(panel, _launchAtLoginCheckBox, 0, 3);
+        AddOption(panel, _notificationsEnabledCheckBox, 1, 3);
+        AddOption(panel, _allowScreenSaverCheckBox, 2, 3);
+        AddOption(panel, _stopWhenOnBatteryCheckBox, 3, 3);
+        AddOption(panel, BuildIdleLockControls(), 0, 4);
+        AddOption(panel, BuildMouseJiggleControls(), 1, 4);
+        AddOption(panel, BuildLowBatteryControls(), 2, 4, 2);
 
-        return panel;
+        return SectionCard(T("选项", "Options"), panel);
+    }
+
+    private static void AddOption(TableLayoutPanel panel, Control control, int column, int row, int columnSpan = 1)
+    {
+        control.Anchor = control is ChipToggle
+            ? AnchorStyles.Left | AnchorStyles.Right
+            : AnchorStyles.Left;
+        control.Margin = new Padding(0, 3, 18, 3);
+        panel.Controls.Add(control, column, row);
+        if (columnSpan > 1)
+        {
+            panel.SetColumnSpan(control, columnSpan);
+        }
     }
 
     private void ConfigureOptionChecks()
@@ -89,7 +113,7 @@ internal sealed partial class MainForm
             AutoSize = true,
             FlowDirection = FlowDirection.LeftToRight,
             WrapContents = false,
-            Margin = new Padding(0, 0, 20, 0)
+            Margin = Padding.Empty
         };
         panel.Controls.Add(new Label { Text = T("语言", "Language"), AutoSize = true, Margin = new Padding(0, 4, 4, 0) });
         panel.Controls.Add(_languageComboBox);
@@ -100,7 +124,7 @@ internal sealed partial class MainForm
     {
         checkBox.Text = text;
         checkBox.AutoSize = true;
-        checkBox.Margin = new Padding(0, 0, 20, 0);
+        checkBox.Margin = Padding.Empty;
     }
 
     private Control BuildDefaultDurationControls()
@@ -145,12 +169,12 @@ internal sealed partial class MainForm
             AutoSize = true,
             FlowDirection = FlowDirection.LeftToRight,
             WrapContents = false,
-            Margin = new Padding(0, 0, 20, 0)
+            Margin = Padding.Empty
         };
 
         checkBox.AutoSize = true;
         checkBox.Checked = true;
-        numeric.Width = 58;
+        numeric.Width = 66;
         panel.Controls.Add(checkBox);
         panel.Controls.Add(numeric);
         panel.Controls.Add(new Label { Text = suffix, AutoSize = true, Margin = new Padding(0, 4, 0, 0) });
@@ -164,45 +188,14 @@ internal sealed partial class MainForm
             AutoSize = true,
             FlowDirection = FlowDirection.LeftToRight,
             WrapContents = false,
-            Margin = new Padding(0, 0, 20, 0)
+            Margin = Padding.Empty
         };
 
-        numeric.Width = 58;
+        numeric.Width = 66;
         panel.Controls.Add(new Label { Text = label, AutoSize = true, Margin = new Padding(0, 4, 4, 0) });
         panel.Controls.Add(numeric);
         panel.Controls.Add(new Label { Text = suffix, AutoSize = true, Margin = new Padding(0, 4, 0, 0) });
         return panel;
     }
 
-    private Control BuildActionPanel()
-    {
-        var panel = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            AutoSize = true,
-            FlowDirection = FlowDirection.RightToLeft
-        };
-
-        _startButton.Text = T("开始", "Start");
-        _startButton.Width = 110;
-        _startButton.Click += (_, _) => StartSession();
-
-        _stopButton.Text = T("停止", "Stop");
-        _stopButton.Width = 110;
-        _stopButton.Enabled = false;
-        _stopButton.Click += (_, _) => StopSession();
-
-        var trayButton = new Button
-        {
-            Text = T("隐藏到托盘", "Hide to tray"),
-            Width = 110
-        };
-        trayButton.Click += (_, _) => HideToTray();
-
-        panel.Controls.Add(_startButton);
-        panel.Controls.Add(_stopButton);
-        panel.Controls.Add(trayButton);
-
-        return panel;
-    }
 }

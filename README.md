@@ -2,6 +2,8 @@
 
 Windows desktop app inspired by Amphetamine for macOS. It keeps Windows awake by using the native `SetThreadExecutionState` API.
 
+The desktop UI keeps the full WinForms feature surface while adopting `animal-island-ui` inspired fonts, colors, rounded cards, and soft island controls.
+
 ## Current Features
 
 - Keep the system awake indefinitely.

@@ -4,10 +4,10 @@ internal sealed partial class MainForm
 {
     private void BuildHistoryExportControls(FlowLayoutPanel panel)
     {
-        var csvButton = new Button { Text = T("导出历史 CSV", "Export history CSV"), AutoSize = true };
+        var csvButton = new FlatButton { Text = T("导出历史 CSV", "Export history CSV"), AutoSize = true };
         csvButton.Click += (_, _) => ExportHistory("CSV (*.csv)|*.csv", "keep-awake-history.csv", SessionHistoryExporter.ToCsv);
 
-        var jsonButton = new Button { Text = T("导出历史 JSON", "Export history JSON"), AutoSize = true };
+        var jsonButton = new FlatButton { Text = T("导出历史 JSON", "Export history JSON"), AutoSize = true };
         jsonButton.Click += (_, _) => ExportHistory("JSON (*.json)|*.json", "keep-awake-history.json", SessionHistoryExporter.ToJson);
 
         panel.Controls.Add(csvButton);

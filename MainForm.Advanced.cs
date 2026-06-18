@@ -8,19 +8,11 @@ internal sealed partial class MainForm
 
     private Control BuildAdvancedPanel()
     {
-        var group = new GroupBox
-        {
-            Text = T("高级", "Advanced"),
-            Dock = DockStyle.Fill,
-            AutoSize = true,
-            Padding = new Padding(14),
-            Margin = new Padding(0, 12, 0, 0)
-        };
-
         var panel = new FlowLayoutPanel
         {
             Dock = DockStyle.Fill,
             AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
             FlowDirection = FlowDirection.LeftToRight,
             WrapContents = true
         };
@@ -33,12 +25,12 @@ internal sealed partial class MainForm
         BuildLidDiagnosticsControls(panel);
 
         _debugButton.Text = "Debug";
+        _debugButton.Variant = FlatButtonVariant.Ghost;
         _debugButton.AutoSize = true;
         _debugButton.Click += (_, _) => new DebugForm(BuildDebugSnapshot).Show(this);
         panel.Controls.Add(_debugButton);
 
-        group.Controls.Add(panel);
-        return group;
+        return SectionCard(T("高级", "Advanced"), panel);
     }
 
     private void BuildDriveAliveControls(FlowLayoutPanel panel)
@@ -72,10 +64,10 @@ internal sealed partial class MainForm
         _directoryActivityEnabledCheckBox.AutoSize = true;
         _directoryActivityEnabledCheckBox.Margin = new Padding(16, 4, 8, 0);
 
-        _directoryActivityPathTextBox.Width = 210;
+        _directoryActivityPathTextBox.Width = 360;
         _directoryActivityPathTextBox.PlaceholderText = T("选择目录", "Choose directory");
 
-        var browseButton = new Button { Text = "...", Width = 34 };
+        var browseButton = new FlatButton { Text = "...", Width = 34 };
         browseButton.Click += (_, _) => BrowseDirectoryActivityPath();
 
         _directoryQuietSeconds.Minimum = 5;
@@ -92,7 +84,7 @@ internal sealed partial class MainForm
 
     private void BuildLidDiagnosticsControls(FlowLayoutPanel panel)
     {
-        var button = new Button { Text = T("合盖诊断", "Lid diagnostics"), AutoSize = true };
+        var button = new FlatButton { Text = T("合盖诊断", "Lid diagnostics"), AutoSize = true };
         button.Click += (_, _) =>
         {
             MessageBox.Show(this, _lidPolicyDiagnostics.GetCurrent().ToDisplayText(), button.Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -102,10 +94,10 @@ internal sealed partial class MainForm
 
     private void BuildConfigControls(FlowLayoutPanel panel)
     {
-        var exportButton = new Button { Text = T("导出配置", "Export settings"), AutoSize = true };
+        var exportButton = new FlatButton { Text = T("导出配置", "Export settings"), AutoSize = true };
         exportButton.Click += (_, _) => ExportSettings();
 
-        var importButton = new Button { Text = T("导入配置", "Import settings"), AutoSize = true };
+        var importButton = new FlatButton { Text = T("导入配置", "Import settings"), AutoSize = true };
         importButton.Click += (_, _) => ImportSettings();
 
         panel.Controls.Add(exportButton);

@@ -26,7 +26,7 @@ internal sealed partial class MainForm
 
         var notifyIcon = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = AppIcon.Shared,
             Text = "Keep Awake",
             ContextMenuStrip = menu,
             Visible = true

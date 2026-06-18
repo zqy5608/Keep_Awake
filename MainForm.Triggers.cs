@@ -4,27 +4,18 @@ internal sealed partial class MainForm
 {
     private Control BuildTriggerPanel()
     {
-        var group = new GroupBox
-        {
-            Text = "Triggers",
-            Dock = DockStyle.Fill,
-            AutoSize = true,
-            Padding = new Padding(14),
-            Margin = new Padding(0, 12, 0, 0)
-        };
-
-        var root = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 2, RowCount = 2 };
+        var root = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, RowCount = 2 };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
         _triggersEnabledCheckBox.Text = T("启用 Trigger", "Enable Triggers");
         _triggersEnabledCheckBox.AutoSize = true;
+        _triggersEnabledCheckBox.Margin = new Padding(0, 0, 0, 6);
         root.Controls.Add(_triggersEnabledCheckBox, 0, 0);
         root.SetColumnSpan(_triggersEnabledCheckBox, 2);
         root.Controls.Add(BuildTriggerRuleListPanel(), 0, 1);
         root.Controls.Add(BuildTriggerDetailPanel(), 1, 1);
-        group.Controls.Add(root);
-        return group;
+        return SectionCard("Triggers", root);
     }
 
     private Control BuildTriggerRuleListPanel()
@@ -62,7 +53,7 @@ internal sealed partial class MainForm
         panel.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
 
-        _triggerNameTextBox.Width = 180;
+        _triggerNameTextBox.Width = 260;
         _triggerNameTextBox.TextChanged += (_, _) => UpdateSelectedTriggerRuleFromControls();
         _triggerRuleEnabledCheckBox.Text = T("启用此规则", "Enable this rule");
         _triggerRuleEnabledCheckBox.AutoSize = true;
@@ -125,8 +116,8 @@ internal sealed partial class MainForm
             UpdateSelectedTriggerConditionFromControls();
         };
 
-        _triggerProcessTextBox.Width = 180;
-        _triggerProcessTextBox.PlaceholderText = T("进程名，如 Code.exe", "Process name, such as Code.exe");
+        _triggerProcessTextBox.Width = 320;
+        _triggerProcessTextBox.PlaceholderText = T("如 Code.exe", "e.g. Code.exe");
         _triggerProcessTextBox.TextChanged += (_, _) => UpdateSelectedTriggerConditionFromControls();
 
         _triggerBatteryThreshold.Minimum = 1;
@@ -216,7 +207,7 @@ internal sealed partial class MainForm
 
     private static Button NewSmallButton(string text, EventHandler click)
     {
-        var button = new Button { Text = text, AutoSize = true };
+        var button = new FlatButton { Text = text, AutoSize = true };
         button.Click += click;
         return button;
     }

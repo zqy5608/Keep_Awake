@@ -44,9 +44,9 @@ internal static class SettingsTests
 
     public static void ThemeServiceFollowsDarkRegistryValue()
     {
-        True(ThemeService.ShouldUseDarkTheme(true, 0), "registry value 0 should mean dark theme when following system");
-        True(!ThemeService.ShouldUseDarkTheme(true, 1), "registry value 1 should mean light theme");
-        True(!ThemeService.ShouldUseDarkTheme(false, 0), "disabled follow setting should keep light theme");
+        True(ThemeService.ShouldUseDarkTheme(true, 0), "registry value 0 should mean night theme when following system");
+        True(!ThemeService.ShouldUseDarkTheme(true, 1), "registry value 1 should mean day theme when following system");
+        True(!ThemeService.ShouldUseDarkTheme(false, 0), "disabled follow setting should keep the day theme");
     }
 
     public static void LanguageServiceNormalizesCodes()

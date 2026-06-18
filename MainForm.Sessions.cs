@@ -133,11 +133,12 @@ internal sealed partial class MainForm
     {
         _statusTitle.Text = _controller.StatusTitle;
         _statusDetails.Text = _controller.StatusDetails;
-        _statusDot.BackColor = _controller.CurrentSession is null
-            ? Color.FromArgb(130, 130, 130)
+        var palette = ThemeService.Current;
+        _statusDot.StatusColor = _controller.CurrentSession is null
+            ? palette.StatusIdle
             : _controller.IsKeepingAwake
-                ? Color.FromArgb(36, 145, 85)
-                : Color.FromArgb(217, 132, 0);
+                ? palette.StatusActive
+                : palette.StatusWarn;
 
         _startButton.Enabled = true;
         _stopButton.Enabled = _controller.CurrentSession is not null;
