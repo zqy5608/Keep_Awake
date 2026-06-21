@@ -81,6 +81,7 @@ internal sealed partial class MainForm : Form
     private bool _hotKeyRegistered;
     private bool _displayHotKeyRegistered;
     private bool _updatingTriggerEditor;
+    private bool _hidingToTray;
     private Icon? _customTrayIcon;
 
     public MainForm()
@@ -91,7 +92,7 @@ internal sealed partial class MainForm : Form
         Text = "Keep Awake";
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(820, 700);
-        ClientSize = new Size(1068, 754);
+        Size = ScalePhysicalWindowSize(1776, 1221);
         AutoScroll = false;
         DoubleBuffered = true;
         Font = AppFonts.Create(AppFonts.Chinese, 10F);
@@ -134,11 +135,20 @@ internal sealed partial class MainForm : Form
         _statusTimer.Start();
     }
 
+    private Size ScalePhysicalWindowSize(int physicalWidth, int physicalHeight)
+    {
+        using var graphics = Graphics.FromHwnd(IntPtr.Zero);
+        var scale = Math.Max(1f, graphics.DpiX / 96f);
+        return new Size(
+            Math.Max(MinimumSize.Width, (int)Math.Round(physicalWidth / scale)),
+            Math.Max(MinimumSize.Height, (int)Math.Round(physicalHeight / scale)));
+    }
+
     protected override void OnResize(EventArgs e)
     {
         base.OnResize(e);
 
-        if (WindowState == FormWindowState.Minimized)
+        if (!_hidingToTray && WindowState == FormWindowState.Minimized)
         {
             HideToTray();
         }
@@ -146,10 +156,10 @@ internal sealed partial class MainForm : Form
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        if (!_allowExit && e.CloseReason == CloseReason.UserClosing && _closeToTrayCheckBox.Checked)
+        if (!_allowExit && ShouldHideInsteadOfClose(e.CloseReason))
         {
             e.Cancel = true;
-            HideToTray();
+            SaveAndHideToTray();
             return;
         }
 
@@ -166,8 +176,19 @@ internal sealed partial class MainForm : Form
         base.OnFormClosing(e);
     }
 
+    private static bool ShouldHideInsteadOfClose(CloseReason reason)
+    {
+        return reason != CloseReason.WindowsShutDown;
+    }
+
     protected override void WndProc(ref Message m)
     {
+        if (!_allowExit && IsCloseToTrayCommand(m))
+        {
+            SaveAndHideToTray();
+            return;
+        }
+
         if (m.Msg == NativeHotKeyApi.WmHotKey)
         {
             if (m.WParam.ToInt32() == NativeHotKeyApi.DefaultHotKeyId)
@@ -184,5 +205,19 @@ internal sealed partial class MainForm : Form
         }
 
         base.WndProc(ref m);
+    }
+
+    private static bool IsCloseToTrayCommand(Message message)
+    {
+        const int wmClose = 0x0010;
+        const int wmSysCommand = 0x0112;
+        const int scClose = 0xF060;
+
+        if (message.Msg == wmClose)
+        {
+            return true;
+        }
+
+        return message.Msg == wmSysCommand && ((int)message.WParam & 0xFFF0) == scClose;
     }
 }

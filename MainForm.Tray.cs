@@ -54,9 +54,27 @@ internal sealed partial class MainForm
 
     private void HideToTray()
     {
-        Hide();
-        WindowState = FormWindowState.Minimized;
-        ShowInTaskbar = false;
+        if (_hidingToTray)
+        {
+            return;
+        }
+
+        _hidingToTray = true;
+        try
+        {
+            Hide();
+            ShowInTaskbar = false;
+        }
+        finally
+        {
+            _hidingToTray = false;
+        }
+    }
+
+    private void SaveAndHideToTray()
+    {
+        HideToTray();
+        SaveSettingsFromControls();
     }
 
     private void RestoreFromTray()

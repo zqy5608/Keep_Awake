@@ -23,7 +23,8 @@ internal static class AppIcon
                 using var stream = assembly.GetManifestResourceStream(resourceName);
                 if (stream is not null)
                 {
-                    return new Icon(stream);
+                    using var icon = new Icon(stream);
+                    return (Icon)icon.Clone();
                 }
             }
         }

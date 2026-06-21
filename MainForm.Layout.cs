@@ -275,14 +275,11 @@ internal sealed partial class MainForm
         advanced.Dock = DockStyle.Fill;
         advanced.AutoSize = false;
         advanced.Margin = Padding.Empty;
-        grid.Controls.Add(leftCard, 0, 0);
-        grid.Controls.Add(advanced, 1, 0);
-
-        bool sideBySide = true;
+        bool? sideBySide = null;
         void ApplyResponsiveLayout()
         {
-            var shouldUseSideBySide = grid.ClientSize.Width >= SideBySideMinWidth;
-            if (shouldUseSideBySide == sideBySide && grid.ColumnStyles.Count > 0)
+            var shouldUseSideBySide = grid.ClientSize.Width == 0 || grid.ClientSize.Width >= SideBySideMinWidth;
+            if (shouldUseSideBySide == sideBySide && grid.Controls.Count == 2)
             {
                 return;
             }
@@ -293,7 +290,7 @@ internal sealed partial class MainForm
             grid.RowStyles.Clear();
             grid.Controls.Clear();
 
-            if (sideBySide)
+            if (shouldUseSideBySide)
             {
                 grid.ColumnCount = 2;
                 grid.RowCount = 1;

@@ -10,6 +10,11 @@ internal static class TechUi
     public static GraphicsPath RoundedRect(RectangleF r, float radius)
     {
         var path = new GraphicsPath();
+        if (r.Width <= 0f || r.Height <= 0f)
+        {
+            return path;
+        }
+
         if (radius <= 0f)
         {
             path.AddRectangle(r);
@@ -17,6 +22,12 @@ internal static class TechUi
         }
 
         var d = Math.Min(radius * 2f, Math.Min(r.Width, r.Height));
+        if (d <= 0f)
+        {
+            path.AddRectangle(r);
+            return path;
+        }
+
         path.AddArc(r.X, r.Y, d, d, 180, 90);
         path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
         path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);

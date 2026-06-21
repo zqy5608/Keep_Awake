@@ -164,4 +164,16 @@ internal static class SettingsTests
 
         True(loaded.Triggers[0].Conditions[0].Kind == TriggerConditionKind.AcConnected, "old numeric enum values should retain their original meaning");
     }
+
+    public static void SettingsStorePreservesTriggersEnabled()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "KeepAwake.Tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var store = new AppSettingsStore(Path.Combine(directory, "settings.json"));
+
+        store.Save(new AppSettings { TriggersEnabled = true });
+        var loaded = store.Load();
+
+        True(loaded.TriggersEnabled, "global trigger enabled setting should be preserved");
+    }
 }

@@ -107,10 +107,6 @@ internal sealed partial class MainForm
     private void ApplyTriggerSettingsToControls()
     {
         LoadTriggerRulesFromSettings();
-        if (!_settings.StartTriggersOnStartup)
-        {
-            _triggersEnabledCheckBox.Checked = false;
-        }
     }
 
     private void SaveTriggerSettingsFromControls()
