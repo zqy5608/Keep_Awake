@@ -1,4 +1,6 @@
-# Keep Awake Implementation Progress
+# Keep Awake development log
+
+Historical notes from building the app. The install guide and feature overview live in the repository README. The product map is [windows-feature-list.md](../windows-feature-list.md).
 
 This file tracks each implementation round from the feature plan. A round is only complete after its verification steps pass.
 

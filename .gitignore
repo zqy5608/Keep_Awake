@@ -1,7 +1,30 @@
-bin/
-obj/
+# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ist/
+[Pp]ublish/
+[Aa]rtifacts/
+/KeepAwake-win-x64.zip
+[Ll]og/
+[Ll]ogs/
+TestResults/
+*.nupkg
+
+# Visual Studio, Rider, and user-specific files
 .vs/
+.idea/
+*.rsuser
 *.user
 *.suo
 *.userosscache
 *.sln.docstates
+*.userprefs
+*.DotSettings.user
+
+# Secrets, certificates, and local configuration
+.env
+.env.*
+*.pfx
+*.p12
+*.snk
+appsettings.*.local.json

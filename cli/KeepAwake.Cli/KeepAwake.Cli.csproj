@@ -6,5 +6,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>KeepAwake.Cli</AssemblyName>
     <RootNamespace>KeepAwake.Cli</RootNamespace>
+    <Version>1.0.0</Version>
+    <Authors>Qingyi Zhao</Authors>
+    <Product>Keep Awake CLI</Product>
+    <Description>Local command-line control for the Keep Awake tray app.</Description>
+    <Copyright>Copyright (c) 2026 Qingyi Zhao</Copyright>
   </PropertyGroup>
 </Project>

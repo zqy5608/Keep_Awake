@@ -8,6 +8,12 @@
     <AssemblyName>KeepAwake</AssemblyName>
     <RootNamespace>KeepAwake</RootNamespace>
     <ApplicationIcon>KeepAwake.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Authors>Qingyi Zhao</Authors>
+    <Company>Qingyi Zhao</Company>
+    <Product>Keep Awake</Product>
+    <Description>Windows tray utility that keeps the computer awake.</Description>
+    <Copyright>Copyright (c) 2026 Qingyi Zhao</Copyright>
   </PropertyGroup>
 
   <ItemGroup>

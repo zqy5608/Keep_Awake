@@ -1,5 +1,7 @@
 # Keep Awake Windows 功能列表
 
+English: this is the product map used while building Keep Awake. Install steps and the public overview are in the repository README. The phase plan later in this file is the original build order. The current inventory is the status section at the end.
+
 本文档把 macOS Amphetamine 的能力整理为 Windows 版 Keep Awake 的产品功能清单。目标是尽量对齐原版体验，同时采用 Windows 平台上更自然、可审计、可逆的实现方式。
 
 ## 1. 基础保持唤醒会话
