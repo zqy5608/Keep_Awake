@@ -2,13 +2,20 @@ Set-StrictMode -Version Latest
 
 function Resolve-KeepAwakeCli {
     if ($env:KEEPAWAKE_CLI -and (Test-Path -LiteralPath $env:KEEPAWAKE_CLI -PathType Leaf)) {
-        return $env:KEEPAWAKE_CLI
+        return (Resolve-Path -LiteralPath $env:KEEPAWAKE_CLI).Path
     }
 
-    $repoRoot = Resolve-Path -LiteralPath (Join-Path -Path $PSScriptRoot -ChildPath '..\..')
-    $candidate = Join-Path -Path $repoRoot -ChildPath 'cli\KeepAwake.Cli\bin\Debug\net9.0-windows\KeepAwake.Cli.exe'
-    if (Test-Path -LiteralPath $candidate -PathType Leaf) {
-        return $candidate
+    $candidates = @(
+        (Join-Path -Path $PSScriptRoot -ChildPath '..\..\KeepAwake.Cli.exe'),
+        (Join-Path -Path $PSScriptRoot -ChildPath '..\KeepAwake.Cli.exe'),
+        (Join-Path -Path $PSScriptRoot -ChildPath '..\..\cli\KeepAwake.Cli\bin\Release\net9.0-windows\KeepAwake.Cli.exe'),
+        (Join-Path -Path $PSScriptRoot -ChildPath '..\..\cli\KeepAwake.Cli\bin\Debug\net9.0-windows\KeepAwake.Cli.exe')
+    )
+
+    foreach ($candidate in $candidates) {
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+            return (Resolve-Path -LiteralPath $candidate).Path
+        }
     }
 
     throw "KeepAwake.Cli.exe was not found. Build the CLI project or set KEEPAWAKE_CLI."
